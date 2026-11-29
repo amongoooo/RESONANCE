@@ -80,6 +80,13 @@
   --color-celeste-relleno: #1f7e9d;
   --color-celeste-tinta: #1c7491;
   --color-celeste-suave: #e6f7fe;
+
+  /* Mapa del plan (src/secciones/Mapa.jsx): mar y tierra sencillos. */
+  --color-mar: #9fc9e3;
+  --color-mar-ola: #8bbbd8;
+  --color-tierra: #b5d99a;
+  --color-tierra-isla: #9cc882;
+  --color-orilla: #6f9f58;
 }
 
 /* Tema oscuro: se redefinen las variables (los grises se invierten), así casi nunca hace falta `dark:`. */
@@ -120,6 +127,12 @@
   --color-indigo-suave: #272f49;
   --color-celeste-tinta: #36c5f4;
   --color-celeste-suave: #2a4254;
+
+  --color-mar: #14283b;
+  --color-mar-ola: #1b3449;
+  --color-tierra: #2c4229;
+  --color-tierra-isla: #375233;
+  --color-orilla: #5a8551;
 }
 
 html,

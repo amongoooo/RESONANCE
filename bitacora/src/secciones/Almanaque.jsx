@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import almanaque from '../../contenido/almanaque.json'
+import { zonaPedida } from '../logica/mapa.js'
 import {
   adelanto,
   alternarTodos,
@@ -606,7 +607,7 @@ function Panel({ lado, p, elegir, seguir, volver, ancho, nombre }) {
           p.vista === 'zonas' ? (
             <div className="flex flex-col gap-5" aria-label="Índice por zonas">
               {porZona(visibles).map(({ zona, entradas: es }) => (
-                <section key={zona.id} aria-label={zona.nombre} className="flex flex-col gap-2">
+                <section key={zona.id} id={lado === 'izq' ? anclaZona(zona.id) : undefined} aria-label={zona.nombre} className={`flex flex-col gap-2 ${BAJO_BARRA}`}>
                   <h3 className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-zinc-200 pb-1.5 font-titulo text-lg font-bold tracking-tight">
                     {zona.nombre}
                     <span className="font-dato text-sm font-medium text-zinc-500">{es.length}</span>
@@ -656,13 +657,17 @@ const guardarVista = (v) => {
   }
 }
 
+// Ancla de cada zona en «Por zonas» (la usa el mapa para abrir el almanaque en una zona).
+const anclaZona = (id) => `zona-${id.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').toLowerCase()}`
+
 const otraSeccion = (s) => (s === 'bestiario' ? 'globales' : 'bestiario')
 const nombreDe = (s, id) => t(almanaque[s].find((e) => e.id === id)?.nombre) || id
 
 export default function Almanaque() {
   const ancho = useAncho()
   const [paneles, setPaneles] = useState(() => {
-    const vista = leerVista()
+    // Desde el mapa llega «?z=zona»: se abre en «Por zonas».
+    const vista = zonaPedida(window.location.hash) ? 'zonas' : leerVista()
     const pedida = entradaPedida(window.location.hash)
     const a = pedida ?? { seccion: 'bestiario', id: almanaque.bestiario[0]?.id }
     const s2 = otraSeccion(a.seccion)
@@ -671,6 +676,15 @@ export default function Almanaque() {
       { seccion: s2, id: almanaque[s2][0]?.id, vista, tipo: 'Todas', consulta: '', llegada: { n: 0, bajar: false } },
     ]
   })
+  // Y baja hasta esa zona.
+  useEffect(() => {
+    const z = zonaPedida(window.location.hash)
+    if (!z) return
+    // Espera a que la página termine de entrar (la animación de cambio de página).
+    const t = setTimeout(() => document.getElementById(anclaZona(z))?.scrollIntoView({ block: 'start' }), 400)
+    return () => clearTimeout(t)
+  }, [])
+
   // En el teléfono, de dónde se vino al seguir un enlace (para «Volver a…»).
   const [pila, setPila] = useState([])
 

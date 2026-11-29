@@ -1,0 +1,216 @@
+// El mapa del plan (la pestaña de inicio): el caracol al centro y las zonas en su región real, por capas.
+// Mundo › zona (sus lugares) › lugar (sus salas o lo que se practica). Los textos salen del temario
+// (https://claude.ai/artifact/DbyJKAVF2UscUEqjR9UMiH). Las zonas salen de ZONAS: una zona nueva ahí
+// aparece sola en el mapa; si todavía no tiene datos aquí, se acomoda en el círculo alrededor del caracol.
+import { ZONAS } from './almanaque.js'
+
+/** El mundo mide 1000 × 600. Lo que cabe en pantalla al abrir el mapa: [x, y, ancho, alto]. */
+export const CAJA_MUNDO = [150, 40, 780, 520]
+/** Ancho de la vista de una zona y de un lugar (de él salen el tamaño de los marcadores al hacer zoom). */
+export const ANCHO_ZONA = 190
+
+export const CARACOL = {
+  x: 470,
+  y: 228,
+  nombre: 'El caracol',
+  texto: 'No es de ninguna zona: de aquí sale cada camino. Aquí crece el árbol de los ritmos, que es donde se nombra lo aprendido (paso 2 del ciclo).',
+  lista: ['Árbol de los ritmos: nombra cada lección con un ejemplo real.', 'Puesto del mercado; en luna llena, el mercado lleno.', 'La Gran Canción: la práctica de 4.2.', 'Un hueco para dormir y cambiar la hora.'],
+}
+
+/** Los continentes a grandes rasgos: América, Europa, África y Asia. */
+export const CONTINENTES = [
+  'M150 110 C230 80 330 100 325 180 C318 235 275 250 285 292 C335 325 365 385 335 452 C305 522 262 570 242 560 C220 520 232 462 205 402 C175 352 140 300 160 250 C118 200 100 145 150 110 Z',
+  'M468 82 C520 52 620 55 690 78 C708 122 682 168 640 186 C590 198 540 186 500 192 C470 172 448 122 468 82 Z',
+  'M452 300 C472 268 560 262 642 278 C692 298 702 360 672 410 C652 462 622 532 582 560 C552 572 540 522 532 472 C520 432 470 422 452 382 C436 352 436 322 452 300 Z',
+  'M690 70 C800 38 932 58 962 140 C982 222 942 300 882 330 C842 360 802 420 772 400 C752 360 762 320 722 300 C692 262 690 200 700 150 C690 120 678 90 690 70 Z',
+]
+
+const lec = (id, titulo, practica) => ({ id, titulo, practica })
+const sala = (id, nombre, que) => ({ id, nombre, que })
+
+/** Lo que el mapa sabe de cada zona, por el id de ZONAS. */
+const EN_EL_MAPA = {
+  '1 · Ritmo': {
+    n: 1,
+    corto: 'Ritmo',
+    region: 'África occidental',
+    x: 520,
+    y: 350,
+    color: 'naranja',
+    aprobada: true,
+    intro: 'El tiempo del sonido. Abajo, en la tierra y las raíces: lo grave.',
+    lecciones: [
+      lec('1.1', 'El pulso', 'El enjambre te deja pasar si igualas su ritmo. Ramas que se mecen al pulso.'),
+      lec('1.2', 'El tempo', 'Ajustar el tempo para cruzar una sala; al atardecer los insectos se hacen lentos.'),
+      lec('1.3', 'El «1» del compás', 'Plataformas de bombo que solo suben en el 1; el Pisotón a tiempo rompe más.'),
+      lec('1.4', 'Contestar: el 2 y el 4', 'Ranas que se turnan: pasar en su silencio. Troncos que suenan huecos.'),
+      lec('1.5', 'Partir el pulso', 'Escalera de hojas que se mueven en los pedazos. De noche, los hi-hats te esconden.'),
+      lec('1.6', 'Capas', 'Usar a la fauna del camino como capas para despistar o para abrir paso.'),
+      lec('1.7', 'Lo grave viaja por el suelo', 'El que siente el suelo: caminar despacio, o usar al bombo de cebo. La sonaja de semillas.'),
+      lec('1.8', 'El sonido necesita por dónde viajar', 'Cruzar la sala sin sonido sabiendo que nadie te oye, pero que tú tampoco oyes a nadie.'),
+      lec('1.9', 'Resonancia', 'Eco hueco para encontrar salas escondidas. El pájaro carpintero.'),
+    ],
+    lugares: [
+      {
+        k: 'guarida',
+        nombre: 'Guarida',
+        que: 'Sentir · casi segura',
+        texto: 'En la guarida se siente cada lección en orden, con la tribu, donde fallar no cuesta.',
+        salas: [
+          sala('S1', 'Entrada', '1.1 pulso: brillar y la sala se pinta'),
+          sala('S2', 'Bombo', '1.3 el «1» · regalo: Pisotón (1.7)'),
+          sala('S3', 'Caja', '1.4 contestar en el 2 y el 4 · regalo: Eco hueco'),
+          sala('S4', 'Hi-hat', '1.5 partir el pulso · favor: 1.2 tempo'),
+          sala('S5', 'Arboleda', '1.6 capas · la cosecha: 1.9 resonancia'),
+        ],
+      },
+      {
+        k: 'camino',
+        nombre: 'Camino al caracol',
+        que: 'Practicar',
+        texto: 'Aquí se practica lo que la guarida enseña: primero sin depredadores y luego con uno a la vez. Si sobra la semana 12, sale de aquí la madriguera de alto riesgo.',
+        salas: [
+          sala('S6', 'Ranas', '1.4 pasar en su silencio · flores de néctar'),
+          sala('S7', 'Enjambre', '1.1 igualar su ritmo · escabullirse'),
+          sala('S8', 'El que siente el suelo', '1.7 caminar despacio, bombo de cebo'),
+        ],
+      },
+      {
+        k: 'rama',
+        nombre: 'Rama gris',
+        que: 'Opcional · la abre el Eco hueco',
+        texto: 'Si la semana 9 se aprieta, la rama baja a 1 sala.',
+        salas: [sala('S9', 'Sin sonido', '1.8 · pulso'), sala('S10', 'Hueco', '1.9 eco hueco · pulso')],
+      },
+      {
+        k: 'riesgo',
+        nombre: 'Alto riesgo',
+        que: 'Solo si sobra la semana 12',
+        pendiente: true,
+        texto: 'La tribu avisa antes. Recompensa: un ritmo difícil para el árbol.',
+        salas: [sala('S11', 'Madriguera', 'del que siente el suelo: 1.7 y 1.1 combinadas')],
+      },
+    ],
+  },
+  '2 · Melodía': {
+    n: 2,
+    corto: 'Melodía',
+    region: 'Asia (por ahora)',
+    x: 820,
+    y: 235,
+    color: 'azul',
+    intro: 'La altura del sonido. A la derecha: el camino empieza a subir.',
+    lecciones: [
+      lec('2.1', 'Grave y agudo', 'Abrir flores de néctar con su nota; lo grave abajo y lo agudo arriba en cada sala.'),
+      lec('2.2', 'La cuerda', 'Cuerdas-puente que hay que afinar para cruzar.'),
+      lec('2.3', 'Afinar: casi bien no es bien', 'El imitador canta casi igual que la tribu: se descubre porque tiembla.'),
+      lec('2.4', 'Una melodía', 'Plataformas que suben con la nota; reconocer la frase de la tribu en el camino.'),
+    ],
+  },
+  '3 · Armonía': {
+    n: 3,
+    corto: 'Armonía',
+    region: 'Europa (por ahora)',
+    x: 585,
+    y: 125,
+    color: 'rosa',
+    intro: 'Sonidos a la vez. Arriba, en las copas y entre aves: lo agudo.',
+    lecciones: [
+      lec('3.1', 'Notas a la vez', 'Abrir paso con un acorde que suena tranquilo.'),
+      lec('3.2', 'Volumen', 'El medidor del escándalo: si subes demasiado, llega el que llega con el escándalo.'),
+      lec('3.3', 'Dejar espacio', 'Esconderte dentro de un coro; no saturar para no atraer al escándalo.'),
+    ],
+  },
+  '4 · La mezcla': {
+    n: 4,
+    corto: 'Mezcla',
+    region: 'Latinoamérica y México',
+    x: 270,
+    y: 300,
+    color: 'turquesa',
+    intro: 'Mezclar lo aprendido. A la izquierda, vecina del Ritmo: de África occidental a Latinoamérica.',
+    lecciones: [lec('4.1', 'Así nace un género', 'Recetas de género en el árbol.'), lec('4.2', 'Todo junto', 'La Gran Canción en el caracol, en luna llena.')],
+  },
+}
+
+/** Lo que se combina en cada atajo, por los números de las dos zonas. */
+const COMBINA = {
+  '1-2': '1.7 grave por el suelo y 2.1 grave y agudo: grave quiere decir vibración lenta.',
+  '2-3': '2.4 una melodía y 3.1 notas a la vez.',
+  '3-4': '3.3 dejar espacio y 4.2 todo junto.',
+  '4-1': '1.6 capas y 4.1 así nace un género: los ritmos de África occidental llegaron a Latinoamérica.',
+}
+
+/** Una zona del mapa es la que tiene número (no el caracol ni «Todas»). */
+const esZona = (z) => /^\d/.test(z.id)
+
+/** Las zonas del mapa en el orden de ZONAS, con su lugar en el mundo. */
+export const zonasDelMapa = (zonas = ZONAS) => {
+  const lista = zonas.filter(esZona)
+  return lista.map((z, i) => {
+    const info = EN_EL_MAPA[z.id]
+    if (info) return { ...info, id: z.id, nombre: z.nombre }
+    // Sin datos todavía: en el círculo alrededor del caracol, la primera abajo y luego contra el reloj.
+    const a = ((90 - (360 * i) / lista.length) * Math.PI) / 180
+    const n = Number.parseInt(z.id, 10) || i + 1
+    return { id: z.id, nombre: z.nombre, n, corto: z.nombre.replace(/^Zona \d+ · /, ''), region: z.nota || 'por decidir', x: Math.round(CARACOL.x + 200 * Math.cos(a)), y: Math.round(CARACOL.y + 200 * Math.sin(a)), color: 'zinc-500', intro: '', lecciones: [] }
+  })
+}
+
+/** Los lugares de una zona; si todavía no se deciden, la guarida y el camino quedan por decidir. */
+export const lugaresDe = (z) =>
+  z.lugares ?? [
+    { k: 'guarida', nombre: 'Guarida', que: 'Sentir', pendiente: true, salas: [] },
+    { k: 'camino', nombre: 'Camino al caracol', que: 'Practicar', pendiente: true, salas: [] },
+  ]
+
+/** Cada zona con su vecina (la última con la primera), y lo que se combina entre las dos. */
+export const atajosDe = (zs) =>
+  zs.length < 3 ? [] : zs.map((a, i) => {
+    const b = zs[(i + 1) % zs.length]
+    return { id: `${a.n}-${b.n}`, a, b, texto: COMBINA[`${a.n}-${b.n}`] ?? '' }
+  })
+
+/** El atajo es una curva que se aleja del caracol: salta por fuera, por el mar. */
+export const curvaAtajo = (a, b, centro = CARACOL) => {
+  const mx = (a.x + b.x) / 2
+  const my = (a.y + b.y) / 2
+  const dx = mx - centro.x
+  const dy = my - centro.y
+  const l = Math.hypot(dx, dy) || 1
+  return `M${a.x} ${a.y} Q${Math.round(mx + (dx / l) * 110)} ${Math.round(my + (dy / l) * 110)} ${b.x} ${b.y}`
+}
+
+/** Dónde va cada lugar dentro de su zona: el camino hacia el caracol, la guarida al fondo y las ramas a los lados. */
+export const lugarPos = (z, k, centro = CARACOL) => {
+  const l = Math.hypot(centro.x - z.x, centro.y - z.y) || 1
+  const ux = (centro.x - z.x) / l
+  const uy = (centro.y - z.y) / l
+  const [px, py] = [-uy, ux]
+  const o = { guarida: [-ux * 28, -uy * 28], camino: [ux * 40, uy * 40], rama: [px * 48 - ux * 6, py * 48 - uy * 6], riesgo: [-px * 48 - ux * 6, -py * 48 - uy * 6] }[k] ?? [0, 0]
+  return { x: Math.round(z.x + o[0]), y: Math.round(z.y + o[1]) }
+}
+
+/** Las salas de un lugar en zigzag, de izquierda a derecha. */
+export const salaPos = (c, n, i) => ({ x: c.x - ((n - 1) * 15) / 2 + i * 15, y: c.y + (i % 2 ? 5 : -5) })
+
+/** Lo que se ve en pantalla según dónde estás: el mundo, una zona o un lugar. */
+export const cajaDe = (estado, zs) => {
+  const z = zs.find((x) => x.n === estado.z)
+  if (!z) return CAJA_MUNDO
+  if (!estado.lugar) return [z.x - ANCHO_ZONA / 2, z.y - 80, ANCHO_ZONA, 160]
+  const c = lugarPos(z, estado.lugar)
+  const n = lugaresDe(z).find((l) => l.k === estado.lugar)?.salas.length || 2
+  const w = Math.max(60, n * 15 + 26)
+  return [c.x - w / 2, c.y - w * 0.42, w, w * 0.84]
+}
+
+/** Paso intermedio entre dos cajas (k de 0 a 1, con entrada y salida suaves). */
+export const entreCajas = (de, a, k) => {
+  const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2
+  return de.map((v, i) => v + (a[i] - v) * e)
+}
+
+/** Dirección del almanaque abierto en «Por zonas» en una zona, y cómo leerla de vuelta. */
+export const hashZona = (id) => `#/juego/almanaque?z=${encodeURIComponent(id)}`
+export const zonaPedida = (hash = '') => new URLSearchParams(hash.split('?')[1] ?? '').get('z')

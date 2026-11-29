@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import D from './datos.js'
 import { conIds, proximaMeta } from './logica/arbol.js'
-import { cuando, deClave, larga, masNuevoPrimero, sumarDias } from './logica/fechas.js'
-import { separarDecisiones } from './logica/listas.js'
+import { deClave, masNuevoPrimero, sumarDias } from './logica/fechas.js'
 import { guardarUltima } from './logica/opciones.js'
 import { hashDe, PAGINAS, vistaDe } from './logica/rutas.js'
 import Ajustes from './secciones/Ajustes.jsx'
@@ -11,11 +10,9 @@ import Apuntes from './secciones/Apuntes.jsx'
 import ArbolMetas from './secciones/ArbolMetas.jsx'
 import Bitacora from './secciones/Bitacora.jsx'
 import Decisiones from './secciones/Decisiones.jsx'
-import Estado from './secciones/Estado.jsx'
 import Juego from './secciones/Juego.jsx'
+import Mapa from './secciones/Mapa.jsx'
 import Ruta from './secciones/Ruta.jsx'
-import Sintonizador from './secciones/Sintonizador.jsx'
-import { Flecha } from './ui/Iconos.jsx'
 import { Barras, Cabecera, useRuta } from './ui/Navegacion.jsx'
 import { RESORTE } from './ui/movimiento.js'
 
@@ -26,64 +23,6 @@ function Titulo({ pagina, titulo, bajada }) {
       <span className="font-juego text-base tracking-wide text-zinc-500 uppercase">{pagina}</span>
       <h1 className="font-titulo text-4xl leading-none font-extrabold tracking-tight">{titulo}</h1>
       {bajada && <p className="mt-0.5 text-lg leading-snug text-zinc-600">{bajada}</p>}
-    </div>
-  )
-}
-
-/** Tarjeta que lleva a otra página. */
-function Atajo({ href, etiqueta, titulo, detalle }) {
-  return (
-    <a href={href} className="flex items-center gap-3 rounded-3xl border border-zinc-200 bg-white px-5 py-4 no-underline hover:border-zinc-300">
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-sm font-semibold tracking-wider text-zinc-500 uppercase">{etiqueta}</span>
-        <span className="font-titulo text-lg leading-tight font-bold tracking-tight">{titulo}</span>
-        {detalle && <span className="font-dato text-sm font-medium text-zinc-500">{detalle}</span>}
-      </span>
-      <Flecha className="shrink-0 text-zinc-400" />
-    </a>
-  )
-}
-
-function Inicio({ fase, enCurso, proxima, entradas }) {
-  const [afinado, setAfinado] = useState(false)
-  const { pendientes } = separarDecisiones(D.decisiones)
-  const ultima = entradas[0]
-  return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col gap-5">
-        <motion.h1
-          animate={{ color: afinado ? 'var(--color-bien)' : 'var(--color-zinc-900)' }}
-          transition={{ duration: 0.3 }}
-          className="font-juego text-[clamp(3rem,13vw,5.5rem)] leading-none font-bold tracking-wide"
-        >
-          {D.proyecto.nombre}
-        </motion.h1>
-        <p className="max-w-xl text-xl leading-relaxed text-zinc-600">{D.proyecto.resumen}</p>
-        <Sintonizador alAfinar={setAfinado} />
-      </div>
-
-      <section aria-labelledby="h-estado" className="flex flex-col gap-4">
-        <h2 id="h-estado" className="font-titulo text-2xl font-bold tracking-tight">
-          Dónde va el proyecto
-        </h2>
-        <Estado D={D} fase={fase} enCurso={enCurso} proxima={proxima} />
-      </section>
-
-      <section aria-labelledby="h-ultimo" className="flex flex-col gap-3">
-        <h2 id="h-ultimo" className="font-titulo text-2xl font-bold tracking-tight">
-          Lo último
-        </h2>
-        {ultima && <Atajo href="#/registro/bitacora" etiqueta="Bitácora" titulo={ultima.titulo} detalle={cuando(ultima)} />}
-        {pendientes.length > 0 && (
-          <Atajo
-            href="#/registro/decisiones"
-            etiqueta="Por decidir"
-            titulo={pendientes[0].decision.replace(/^Pendiente:\s*/, '')}
-            detalle={pendientes.length > 1 ? `y ${pendientes.length - 1} más` : undefined}
-          />
-        )}
-        <Atajo href="#/juego" etiqueta="El juego" titulo="La idea, la historia y cómo suena y se ve" />
-      </section>
     </div>
   )
 }
@@ -109,7 +48,7 @@ export default function App() {
   // Al cambiar de página o apartado: arriba del todo, título de la pestaña, foco al contenido (lectores de pantalla)
   // y se recuerda como «la última» (Ajustes > Al abrir la página).
   useEffect(() => {
-    document.title = pagina === 'inicio' ? `${p.nombre}: registro del proyecto` : `${vista?.nombre ?? info.nombre} · ${p.nombre}`
+    document.title = pagina === 'inicio' ? `Mapa del plan · ${p.nombre}` : `${vista?.nombre ?? info.nombre} · ${p.nombre}`
     guardarUltima(hashDe(pagina, vista?.id))
     if (primeraVez.current) {
       primeraVez.current = false
@@ -121,7 +60,6 @@ export default function App() {
 
   const titulo = vista && <Titulo pagina={info.nombre} titulo={vista.nombre} bajada={vista.bajada} />
   const contenido = {
-    inicio: () => <Inicio fase={fase} enCurso={enCurso} proxima={proxima} entradas={entradas} />,
     plan: () => (vista.id === 'ruta' ? <Ruta D={D} fase={fase} enCurso={enCurso} /> : <ArbolMetas raiz={raiz} proxima={proxima} />),
     registro: () =>
       vista.id === 'decisiones' ? (
@@ -136,6 +74,18 @@ export default function App() {
     ),
     ajustes: () => <Ajustes proyecto={p} />,
   }
+
+  // El mapa ocupa la pantalla completa (sin la animación de página, que movería lo fijo).
+  if (pagina === 'inicio')
+    return (
+      <>
+        <Barras ruta={ruta} />
+        <main ref={principal} tabIndex={-1} aria-label="Mapa del plan" className="outline-none">
+          <h1 className="sr-only">{p.nombre}: mapa del plan</h1>
+          <Mapa />
+        </main>
+      </>
+    )
 
   return (
     <>
@@ -156,16 +106,6 @@ export default function App() {
             {contenido[pagina]()}
           </motion.div>
         </AnimatePresence>
-
-        {pagina === 'inicio' && (
-          <footer className="mt-16 flex flex-col gap-1 border-t border-zinc-200 pt-6 text-base text-zinc-500">
-            <p>
-              {p.nombre}, por {p.autor}, {p.escuela}.
-            </p>
-            <p>{p.competencia}.</p>
-            {entradas[0] && <p>Última entrada en la bitácora: {larga(entradas[0].fecha)}.</p>}
-          </footer>
-        )}
       </main>
     </>
   )

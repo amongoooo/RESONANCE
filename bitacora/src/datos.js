@@ -219,6 +219,15 @@ export default {
   // enlace: { texto: "Ver video", url: "https://..." }
   bitacora: [
     {
+      fecha: "2026-11-29",
+      hora: "00:05",
+      titulo: "El mapa del plan ya es la portada",
+      texto:
+        "Primero hicimos un boceto del mapa del temario para el almanaque, pero al verlo lo cambié: quiero que la página del plan sea como el mapa de mundo de los juegos de niveles, a pantalla completa y con el almanaque en un botón flotante. El fondo es un mapa sencillo de mar y tierra, y cada zona está en su región real: el Ritmo en África occidental, la Mezcla en Latinoamérica y México, y por ahora la Armonía en Europa y la Melodía en Asia, con el caracol como isla entre Europa y África. Va por capas: tocas una zona y se acerca a sus lugares; tocas un lugar y ves sus salas, de la entrada de la guarida hasta la madriguera de alto riesgo. Reemplazó a Inicio, que solo repetía lo de otras páginas, y el jueguito del sintonizador se guarda para mostrarlo después.",
+      enlace: { texto: "Ver el boceto", url: "https://claude.ai/artifact/L8cxY1R5mNSuspYTEFy8oV" },
+      etiquetas: ["bitácora", "diseño"],
+    },
+    {
       fecha: "2026-11-28",
       hora: "23:35",
       titulo: "Primero cómo se aprende: el temario y el recorrido de la zona 1",
@@ -535,6 +544,9 @@ export default {
 
   // Decisiones importantes y por qué se tomaron.
   decisiones: [
+    { fecha: "2026-11-29", hora: "00:05", decision: "El mapa del plan es la pestaña de inicio: a pantalla completa, por capas y con el almanaque en un botón flotante", reemplaza: "Pendiente: el mapa del plan se dibuja en Juego › Almanaque y al tocar una zona se abre el almanaque en esa zona", porque: "Lo cambié al ver el boceto: como el mapa de mundo de los juegos de niveles, el mapa ocupa toda la pantalla y el almanaque queda en un botón flotante. Va por capas: el mundo con el caracol y las zonas; al tocar una zona se acerca y muestra sus lugares (guarida, camino al caracol, rama gris y alto riesgo); al tocar un lugar se ven sus salas o lo que se practica. Los caminos y atajos muestran lo que se practica o combina ahí. El botón del almanaque lo abre en «Por zonas», en la zona en que estás. Lee las zonas de ZONAS para que una zona nueva salga sola. Reemplaza a Inicio porque Inicio solo repetía lo que ya está en otras páginas. Boceto: https://claude.ai/artifact/L8cxY1R5mNSuspYTEFy8oV" },
+    { fecha: "2026-11-29", hora: "00:05", decision: "En el mapa, cada zona va en una región real: Ritmo en África occidental, Mezcla en Latinoamérica y México, Armonía en Europa y Melodía en Asia", porque: "El fondo es un mapa sencillo verde y azul, con el caracol como isla entre Europa y África. Sigue la regla de lo grave abajo y lo agudo arriba (Ritmo abajo, Armonía arriba, Melodía a la derecha y Mezcla a la izquierda), y el atajo de la Mezcla al Ritmo cruza el Atlántico como los ritmos de África occidental. Europa y Asia se quedan así por ahora; más adelante se agregan zonas de la misma rama en distintas regiones según su música." },
+    { fecha: "2026-11-29", hora: "00:05", decision: "El jueguito del sintonizador sale de la página por ahora", porque: "Estaba en Inicio, que ahora es el mapa. El código se queda (secciones/Sintonizador.jsx) y se vuelve a mostrar después." },
     { fecha: "2026-11-28", hora: "23:35", decision: "Pendiente: el mapa del plan se dibuja en Juego › Almanaque y al tocar una zona se abre el almanaque en esa zona", pendiente: true, porque: "Propuesta aprobada para programar en el siguiente chat, lo antes posible. El mismo mapa del temario: el caracol al centro, las zonas alrededor (Ritmo abajo, Melodía a la derecha, Armonía arriba, Mezcla a la izquierda), los caminos como líneas y los atajos como líneas que saltan por fuera. Va arriba de «Ver: General | Por zonas»; al tocar una zona se abre la vista por zonas en esa zona, y los caminos y atajos muestran lo que se practica ahí. Lee las zonas de ZONAS para que crezca solo. Por ahora vive en el artefacto del temario." },
     { fecha: "2026-11-28", hora: "23:35", decision: "Pendiente: quizá no haya atajos sino tirolesas o algo parecido que las tribus no puedan usar", pendiente: true, porque: "Idea mía, para pensarla. En vez de atajos, cosas que tengan sentido en el mundo y que las tribus no puedan usar para llegar fácil al caracol; por eso migran todas juntas a hacer sus compras en luna llena. La propuesta de Claude era un túnel de la arboleda al caracol que abre la tribu al confiar por completo, y entradas grises hacia las zonas 2 y 4." },
     { fecha: "2026-11-28", hora: "23:35", decision: "Pendiente: mini zonas para crecer después de la 1.0", pendiente: true, porque: "Idea mía. Los géneros no se desbloquean todos en la zona 1: ahí se aprenden las piezas y los ritmos de África occidental, y los géneros salen de mezclar piezas en la zona 4. Para crecer, una mini zona sería un lugar nuevo dentro de una zona (por ejemplo, un campamento con su propio género); cabe en la organización del mundo sin cambiarla." },

@@ -6,7 +6,7 @@
 // como Entrenar en teoria-musical (Oído | Ritmo | Letras).
 
 const TODAS = [
-  { id: 'inicio', nombre: 'Inicio', vistas: [] },
+  { id: 'inicio', nombre: 'Mapa', vistas: [] },
   {
     id: 'plan',
     nombre: 'Plan',
@@ -39,7 +39,7 @@ const TODAS = [
   { id: 'ajustes', nombre: 'Ajustes', vistas: [] },
 ]
 
-/** Orden de la barra de abajo, de izquierda a derecha: Inicio al centro, al alcance del pulgar. */
+/** Orden de la barra de abajo, de izquierda a derecha: el mapa (inicio) al centro, al alcance del pulgar. */
 export const PAGINAS = ['juego', 'plan', 'inicio', 'registro', 'ajustes'].map((id) => TODAS.find((p) => p.id === id))
 
 // Direcciones viejas (anclas de la página anterior y las primeras de esta) → su página y vista nuevas.
