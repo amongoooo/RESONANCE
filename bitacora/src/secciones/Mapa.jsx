@@ -1,28 +1,31 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ANCHO_ZONA, atajosDe, CAJA_MUNDO, cajaDe, CARACOL, CONTINENTES, curvaAtajo, entreCajas, hashZona, lugaresDe, lugarPos, nombreLugar, salaPos, zonasDelMapa } from '../logica/mapa.js'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { atajosDe, CAJA_MUNDO, cajaDe, CARACOL, CONTINENTES, curvaAtajo, detalleDe, encuadrar, entreCajas, hashZona, limitar, lugaresDe, lugarPos, nombreLugar, salaPos, zonasDelMapa, zoomEn } from '../logica/mapa.js'
 import { Especies, Flecha } from '../ui/Iconos.jsx'
 import Pulsable from '../ui/Pulsable.jsx'
 import { RESORTE } from '../ui/movimiento.js'
 import { useReducido } from '../ui/useOpciones.js'
-import { VIDRIO } from '../ui/vidrio.js'
 
 const color = (z) => `var(--color-${z.color})`
-const tinta = (z) => (z.color.startsWith('zinc') ? 'var(--color-zinc-600)' : `var(--color-${z.color}-tinta)`)
 // Abajo hay que dejar sitio a la barra de páginas.
 const SOBRE_BARRA = 'bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)]'
-// Color del punto de cada lugar que no es la guarida ni el camino.
+// Color del punto de los lugares que no son la guarida ni el camino.
 const PUNTO = { rama: 'var(--color-zinc-400)', riesgo: 'var(--color-riesgo)' }
+// Texto blanco sobre el velo de las orillas.
+const SOMBRA = '[text-shadow:0_1px_3px_rgb(0_0_0/0.55),0_0_14px_rgb(0_0_0/0.35)]'
+// Tamaño en pantalla: lo que va dentro de un marcador se dibuja en píxeles y se escala con --k (unidades del mundo por píxel).
+const px = (n) => `calc(var(--k, 1) * ${n}px)`
 
-/** Algo del mapa que se toca (zona, camino, atajo, lugar o el caracol). */
-function Tocable({ etiqueta, ir, tenue, escala, children }) {
+/** Algo del mapa que se toca. `en` lo mantiene del mismo tamaño en pantalla, centrado en ese punto. */
+function Tocable({ etiqueta, ir, en, elegido, children }) {
   return (
     <g
       role="button"
       tabIndex={0}
       aria-label={etiqueta}
-      data-escala={escala ? `${escala.x} ${escala.y} ${escala.base}` : undefined}
-      className={`cursor-pointer outline-none transition-opacity duration-300 motion-reduce:transition-none [&:focus-visible_.aro]:stroke-zinc-900 ${tenue ? 'opacity-30' : ''}`}
+      aria-pressed={elegido ? true : undefined}
+      data-en={en ? `${en.x} ${en.y}` : undefined}
+      className="cursor-pointer outline-none [&:focus-visible_.aro]:stroke-blanco focus-visible:outline-none [&:focus-visible_.aro]:[stroke-width:3]"
       onClick={(e) => {
         e.stopPropagation()
         ir()
@@ -39,32 +42,31 @@ function Tocable({ etiqueta, ir, tenue, escala, children }) {
   )
 }
 
-const Nombre = ({ x, y, tam, borde, children }) => (
-  <text x={x} y={y} textAnchor="middle" className="pointer-events-none fill-zinc-900 font-titulo font-bold" style={{ fontSize: tam, stroke: 'var(--color-tierra)', strokeWidth: borde, paintOrder: 'stroke', strokeLinejoin: 'round' }}>
+/** Nombre que flota sobre el mapa (en píxeles de pantalla, dentro de un Tocable con `en`). */
+const Nombre = ({ x, y, tam = 12, halo = 'var(--color-tierra)', children }) => (
+  <text x={x} y={y} textAnchor="middle" className="pointer-events-none fill-zinc-900 font-titulo font-bold" style={{ fontSize: tam, stroke: halo, strokeWidth: tam * 0.3, paintOrder: 'stroke', strokeLinejoin: 'round' }}>
     {children}
   </text>
 )
 
-const Pendiente = ({ children }) => <span className="rounded border border-dashed border-zinc-400 px-1 font-dato text-xs text-zinc-500">{children}</span>
-const Etiqueta = ({ children }) => <h4 className="mt-1 font-dato text-xs font-medium tracking-wider text-zinc-500 uppercase">{children}</h4>
-
-/** Lista numerada con su clave de color (salas o lecciones). */
-const Lista = ({ z, filas }) => (
-  <ul className="flex flex-col gap-1">
-    {filas.map(([id, texto]) => (
-      <li key={id}>
-        <span className="font-dato text-sm" style={{ color: tinta(z) }}>{id}</span> {texto}
-      </li>
-    ))}
-  </ul>
+/** Nombre escrito a lo largo de un camino o atajo, en su dirección y encima de él. */
+const EnCamino = ({ id, halo, children }) => (
+  <text dy="-0.55em" textAnchor="middle" className="pointer-events-none fill-zinc-900 font-titulo font-bold" style={{ fontSize: px(11.5), stroke: halo, strokeWidth: px(3.2), paintOrder: 'stroke', strokeLinejoin: 'round' }}>
+    <textPath href={`#${id}`} startOffset="50%">{children}</textPath>
+  </text>
 )
 
-/** Las salas de un lugar en cadena, en zigzag. */
-function Salas({ z, L }) {
+/** Las salas de un lugar en cadena (tamaño del mundo: se leen al acercarse). */
+function Salas({ z, L, ir, elegido }) {
   const c = lugarPos(z, L.k)
   const n = L.salas.length
+  const arriba = { x: c.x, y: c.y - 11 }
   return (
     <g aria-label={`Salas de ${nombreLugar(z, L)}`}>
+      <Tocable etiqueta={nombreLugar(z, L)} ir={ir} en={arriba} elegido={elegido}>
+        <rect x={arriba.x - 70} y={arriba.y - 26} width={140} height={22} fill="transparent" />
+        <Nombre x={arriba.x} y={arriba.y - 10} tam={12}>{nombreLugar(z, L)}</Nombre>
+      </Tocable>
       {L.salas.map((s, i) => {
         if (!i) return null
         const p = salaPos(c, n, i)
@@ -78,7 +80,7 @@ function Salas({ z, L }) {
             <title>{`${s.id} ${s.nombre}: ${s.que}`}</title>
             <rect x={p.x - 5.5} y={p.y - 4} width={11} height={8} rx={1.5} className="fill-white" stroke={color(z)} strokeWidth={1} strokeDasharray={L.pendiente ? '2 1.5' : undefined} />
             <text x={p.x} y={p.y + 1.4} textAnchor="middle" className="pointer-events-none fill-zinc-900 font-dato" style={{ fontSize: 3.6 }}>{s.id}</text>
-            <Nombre x={p.x} y={p.y + (i % 2 ? 9 : -6)} tam={2.6} borde={0.8}>{s.nombre}</Nombre>
+            <text x={p.x} y={p.y + (i % 2 ? 9 : -6)} textAnchor="middle" className="pointer-events-none fill-zinc-900 font-titulo font-bold" style={{ fontSize: 2.6, stroke: 'var(--color-tierra)', strokeWidth: 0.8, paintOrder: 'stroke' }}>{s.nombre}</text>
           </g>
         )
       })}
@@ -86,60 +88,63 @@ function Salas({ z, L }) {
   )
 }
 
-/** Arriba: dónde estás (para volver) y el nombre de lo que tocaste. */
-function Arriba({ estado, zs, ir }) {
-  const z = zs.find((x) => x.n === estado.z)
-  const L = z && estado.lugar ? lugaresDe(z).find((l) => l.k === estado.lugar) : null
-  const migas = []
-  let titulo = 'El mundo'
-  let sub = 'Toca una zona, un camino o un atajo.'
-  if (estado.caracol) [titulo, sub] = ['El caracol', 'Lugar central']
-  if (z || estado.caracol || estado.atajo) migas.push(['Mundo', {}])
-  if (z && (L || estado.atajo)) migas.push([`Zona ${z.n} · ${z.corto}`, { z: z.n }])
-  if (z && !L && !estado.atajo) [titulo, sub] = [`Zona ${z.n} · ${z.corto}`, z.region]
-  if (L) [titulo, sub] = [nombreLugar(z, L), L.que]
-  if (estado.atajo) [titulo, sub] = [`Atajo entre ${estado.atajo.a.corto} y ${estado.atajo.b.corto}`, 'Del mundo: une dos zonas vecinas']
-  const borde = z ? color(z) : estado.atajo ? 'var(--color-zinc-400)' : 'transparent'
-  return (
-    <header className={`pointer-events-auto flex max-w-md min-w-0 flex-col gap-0.5 rounded-3xl border-l-4 px-4 py-2.5 ${VIDRIO}`} style={{ borderLeftColor: borde }} onClick={(e) => e.stopPropagation()}>
-      {migas.length > 0 && (
-        <nav aria-label="Dónde estás en el mapa" className="-ml-1.5 flex flex-wrap items-center font-dato text-xs text-zinc-500">
-          {migas.map(([nombre, destino]) => (
-            <button key={nombre} type="button" onClick={() => ir(destino)} className="flex min-h-7 items-center gap-0.5 rounded-full px-1.5 font-medium text-sky-500">
-              <Flecha width={12} height={12} className="rotate-180" />
-              {nombre}
-            </button>
-          ))}
-        </nav>
-      )}
-      <h2 className="font-titulo text-xl leading-tight font-bold tracking-tight text-zinc-900">{titulo}</h2>
-      <p className="text-sm leading-snug text-zinc-600">{sub}</p>
-    </header>
-  )
-}
+const Pendiente = ({ children }) => <span className="rounded border border-dashed border-blanco/70 px-1 font-dato text-xs text-blanco/85">{children}</span>
+const Etiqueta = ({ children }) => <h4 className="mt-1 font-dato text-xs font-medium tracking-wider text-blanco/75 uppercase">{children}</h4>
+const Lista = ({ filas }) => (
+  <ul className="flex flex-col gap-1">
+    {filas.map(([id, texto]) => (
+      <li key={id}>
+        <span className="font-dato text-sm text-blanco/75">{id}</span> {texto}
+      </li>
+    ))}
+  </ul>
+)
 
-/** Un renglón de la ficha de la zona que lleva a uno de sus lugares o atajos. */
-const Renglon = ({ nombre, detalle, punto, ir }) => (
+/** Acceso directo: transparente con borde blanco. */
+const Acceso = ({ nombre, detalle, punto, ir }) => (
   <li>
-    <button type="button" onClick={ir} className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-zinc-200 bg-white/60 px-3 py-2 text-left">
-      <span className="size-3 shrink-0 rounded-full" style={{ background: punto }} />
+    <button type="button" onClick={ir} className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-blanco/80 px-3 py-2 text-left text-blanco">
+      <span className="size-3 shrink-0 rounded-full ring-1 ring-blanco/80" style={{ background: punto }} />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-semibold text-zinc-900">{nombre}</span>
-        <span className="text-sm leading-snug text-zinc-500">{detalle}</span>
+        <span className="font-semibold">{nombre}</span>
+        {detalle && <span className="text-sm leading-snug text-blanco/80">{detalle}</span>}
       </span>
-      <Flecha width={18} height={18} className="shrink-0 text-zinc-400" />
+      <Flecha width={18} height={18} className="shrink-0 text-blanco/80" />
     </button>
   </li>
 )
 
-/** Abajo: el contenido de lo que tocaste. */
+/** Lo que dice arriba: por dónde volver, el nombre y una línea. */
+function titulos(estado, zs) {
+  const z = zs.find((x) => x.n === estado.z)
+  const L = z && estado.lugar ? lugaresDe(z).find((l) => l.k === estado.lugar) : null
+  const migas = []
+  if (Object.keys(estado).length) migas.push(['Mundo', {}])
+  if (z && (L || estado.atajo)) migas.push([`Zona ${z.n} · ${z.corto}`, { z: z.n }])
+  if (estado.caracol && estado.lugar) {
+    const C = CARACOL.lugares.find((l) => l.k === estado.lugar)
+    return { migas: [...migas, ['El caracol', { caracol: true }]], titulo: C.nombre, sub: 'En el caracol' }
+  }
+  if (estado.caracol) return { migas, titulo: CARACOL.nombre, sub: 'Lugar central' }
+  if (estado.atajo) return { migas, titulo: `Atajo entre ${estado.atajo.a.corto} y ${estado.atajo.b.corto}`, sub: 'Del mundo: une dos zonas vecinas' }
+  if (L) return { migas, titulo: nombreLugar(z, L), sub: L.que }
+  if (z) return { migas, titulo: `Zona ${z.n} · ${z.corto}`, sub: z.region }
+  return { migas, titulo: 'El mundo', sub: 'Arrastra para recorrerlo y pellizca o usa la rueda para acercarte. Toca algo para abrirlo.' }
+}
+
+/** Lo que dice abajo: el contenido de lo que abriste. */
 function Contenido({ estado, zs, atajos, ir }) {
   const z = zs.find((x) => x.n === estado.z)
+  if (estado.caracol && estado.lugar) return <p>{CARACOL.lugares.find((l) => l.k === estado.lugar).texto}</p>
   if (estado.caracol)
     return (
       <>
         <p>{CARACOL.texto}</p>
-        <ul className="flex list-disc flex-col gap-1 pl-5">{CARACOL.lista.map((x) => <li key={x}>{x}</li>)}</ul>
+        <ul className="flex flex-col gap-1.5">
+          {CARACOL.lugares.map((l) => (
+            <Acceso key={l.k} nombre={l.nombre} punto="var(--color-tierra-isla)" ir={() => ir({ caracol: true, lugar: l.k })} />
+          ))}
+        </ul>
       </>
     )
   if (estado.atajo)
@@ -152,7 +157,7 @@ function Contenido({ estado, zs, atajos, ir }) {
             <p>{estado.atajo.texto}</p>
           </>
         )}
-        <p className="text-sm text-zinc-500"><Pendiente>por pensar</Pendiente> Quizá no haya atajos sino tirolesas o algo parecido que las tribus no puedan usar; por eso migran juntas al caracol.</p>
+        <p className="text-sm text-blanco/85"><Pendiente>por pensar</Pendiente> Quizá no haya atajos sino tirolesas o algo parecido que las tribus no puedan usar; por eso migran juntas al caracol.</p>
       </>
     )
   if (!z) return null
@@ -163,17 +168,17 @@ function Contenido({ estado, zs, atajos, ir }) {
       <>
         {L.texto && <p>{L.texto}</p>}
         <Etiqueta>Salas</Etiqueta>
-        {L.salas.length > 0 ? <Lista z={z} filas={L.salas.map((s) => [s.id, <><b>{s.nombre}</b> · {s.que}</>])} /> : <p><Pendiente>por decidir</Pendiente> Cuántas salas lleva se decide al retomar la zona.</p>}
+        {L.salas.length > 0 ? <Lista filas={L.salas.map((s) => [s.id, <><b>{s.nombre}</b> · {s.que}</>])} /> : <p><Pendiente>por decidir</Pendiente> Cuántas salas lleva se decide al retomar la zona.</p>}
         {L.k === 'guarida' && z.lecciones.length > 0 && (
           <>
             <Etiqueta>Lo que se siente aquí</Etiqueta>
-            <Lista z={z} filas={z.lecciones.map((l) => [l.id, l.titulo])} />
+            <Lista filas={z.lecciones.map((l) => [l.id, l.titulo])} />
           </>
         )}
         {L.k === 'camino' && z.lecciones.length > 0 && (
           <>
             <Etiqueta>Lo que se practica</Etiqueta>
-            <Lista z={z} filas={z.lecciones.map((l) => [l.id, l.practica])} />
+            <Lista filas={z.lecciones.map((l) => [l.id, l.practica])} />
           </>
         )}
       </>
@@ -185,79 +190,201 @@ function Contenido({ estado, zs, atajos, ir }) {
   return (
     <>
       {z.intro && <p>{z.intro}</p>}
-      {!z.aprobada && <p className="text-sm text-zinc-500">Idea a futuro: se retoma después de cerrar la zona 1 y puede cambiar.</p>}
+      {!z.aprobada && <p className="text-sm text-blanco/85">Idea a futuro: se retoma después de cerrar la zona 1 y puede cambiar.</p>}
       <ul className="flex flex-col gap-1.5">
-        {de('guarida') && <Renglon nombre={nombreLugar(z, de('guarida'))} detalle={`${de('guarida').que} · ${salas(de('guarida'))}`} punto={color(z)} ir={() => ir({ z: z.n, lugar: 'guarida' })} />}
-        {de('camino') && <Renglon nombre={de('camino').nombre} detalle={`${de('camino').que} · ${salas(de('camino'))}`} punto={color(z)} ir={() => ir({ z: z.n, lugar: 'camino' })} />}
+        {['guarida', 'camino'].map((k) => de(k) && <Acceso key={k} nombre={nombreLugar(z, de(k))} detalle={`${de(k).que} · ${salas(de(k))}`} punto={color(z)} ir={() => ir({ z: z.n, lugar: k })} />)}
         {vecinos.map((a) => {
           const otra = a.a.n === z.n ? a.b : a.a
-          return <Renglon key={a.id} nombre={`Atajo a la zona ${otra.n} · ${otra.corto}`} detalle="Combinar con la zona vecina" punto="var(--color-zinc-400)" ir={() => ir({ z: z.n, atajo: a })} />
+          return <Acceso key={a.id} nombre={`Atajo a la zona ${otra.n} · ${otra.corto}`} detalle="Combinar con la zona vecina" punto="var(--color-zinc-400)" ir={() => ir({ z: z.n, atajo: a })} />
         })}
-        {['rama', 'riesgo'].map((k) => de(k) && <Renglon key={k} nombre={de(k).nombre} detalle={`${de(k).que} · ${salas(de(k))}`} punto={PUNTO[k]} ir={() => ir({ z: z.n, lugar: k })} />)}
+        {['rama', 'riesgo'].map((k) => de(k) && <Acceso key={k} nombre={de(k).nombre} detalle={`${de(k).que} · ${salas(de(k))}`} punto={PUNTO[k]} ir={() => ir({ z: z.n, lugar: k })} />)}
       </ul>
     </>
   )
 }
 
 /**
- * El mapa del plan a pantalla completa. Empieza en el mundo; al tocar una zona se acerca y la zona se vuelve
- * su guarida, con su camino, sus atajos y sus puntos (rama gris y alto riesgo); al tocar un lugar, sus salas.
- * Lo que tocas sale flotando: el nombre arriba y el contenido abajo. El almanaque queda en un botón flotante.
+ * El mapa del plan a pantalla completa. Se recorre arrastrando y se acerca con pellizco o rueda: de lejos se ven
+ * las zonas; más cerca, las guaridas, los puntos y el caracol con sus lugares; muy cerca, las salas. Solo se ven
+ * nombres hasta que se abre algo: entonces su nombre sale arriba y su contenido abajo, sobre el desenfoque de
+ * las orillas. El almanaque queda en un botón.
  */
 export default function Mapa() {
   const zs = useMemo(() => zonasDelMapa(), [])
   const atajos = useMemo(() => atajosDe(zs), [zs])
   const [estado, setEstado] = useState({})
-  const [conFicha, setConFicha] = useState(false)
+  const [detalle, setDetalle] = useState(1)
+  // Los nombres de caminos y atajos salen al acercarse un poco (de lejos se amontonan).
+  const [rutas, setRutas] = useState(false)
   const reducir = useReducido()
   const svg = useRef(null)
   const caja = useRef(CAJA_MUNDO)
+  const vuelo = useRef(0)
+  const arrastro = useRef(false)
+  const arriba = useRef(null)
+  const abajo = useRef(null)
   const z = zs.find((x) => x.n === estado.z)
+  const abierto = Object.keys(estado).length > 0
 
-  // Los marcadores guardan su tamaño en pantalla aunque el mapa se acerque.
-  const escalar = () => {
-    svg.current?.querySelectorAll('[data-escala]').forEach((g) => {
-      const [x, y, base] = g.dataset.escala.split(' ').map(Number)
-      const s = Math.min(1, caja.current[2] / base)
-      g.setAttribute('transform', `translate(${x} ${y}) scale(${s.toFixed(4)}) translate(${-x} ${-y})`)
+  const pantalla = () => {
+    const r = svg.current.getBoundingClientRect()
+    return { r, ancho: r.width || 1, alto: r.height || 1 }
+  }
+  // Pone la caja: viewBox, tamaño de los marcadores y cuánto detalle se ve.
+  const poner = (c) => {
+    if (!svg.current) return
+    caja.current = c
+    const { ancho } = pantalla()
+    const k = c[2] / ancho
+    svg.current.setAttribute('viewBox', c.map((v) => v.toFixed(2)).join(' '))
+    svg.current.style.setProperty('--k', k.toFixed(5))
+    svg.current.querySelectorAll('[data-en]').forEach((g) => {
+      const [x, y] = g.dataset.en.split(' ').map(Number)
+      g.setAttribute('transform', `translate(${x} ${y}) scale(${k.toFixed(5)}) translate(${-x} ${-y})`)
     })
+    setDetalle(detalleDe(c, ancho))
+    setRutas(k < 1.4)
+  }
+  // La misma caja con la forma de la pantalla (así el mapa nunca se deforma ni deja bandas).
+  const formaDe = (c, ancho, alto) => {
+    const w = c[2]
+    const h = (w * alto) / ancho
+    return [c[0], c[1] + c[3] / 2 - h / 2, w, h]
   }
 
-  // Al cambiar de capa, el mapa viaja a su nueva caja.
+  // Al abrir algo, el mapa vuela hasta encuadrarlo en el hueco libre entre el título y el contenido.
   useLayoutEffect(() => {
-    // En el teléfono (pantalla alta) lo de abajo tapa parte del mapa: lo que miras sube a la parte libre.
-    const c = cajaDe(estado, zs)
-    const alta = svg.current && svg.current.clientHeight > svg.current.clientWidth
-    const a = conFicha && alta && z ? [c[0], c[1] - c[3] * 0.15, c[2], c[3] * 1.9] : c
-    const de = caja.current
+    const { ancho, alto } = pantalla()
+    const destino = limitar(
+      encuadrar(cajaDe(estado, zs), {
+        ancho,
+        alto,
+        arriba: (arriba.current?.offsetHeight ?? 80) + 24,
+        abajo: abierto ? Math.min(alto * 0.42, (abajo.current?.offsetHeight ?? 200) + 110) : 100,
+      }),
+    )
+    const de = caja.current[3] ? formaDe(caja.current, ancho, alto) : destino
     const t0 = performance.now()
-    const dur = reducir ? 0 : 550
-    let id
+    const dur = reducir ? 0 : 600
     const paso = (t) => {
       const k = dur ? Math.min(1, (t - t0) / dur) : 1
-      caja.current = entreCajas(de, a, k)
-      svg.current?.setAttribute('viewBox', caja.current.join(' '))
-      escalar()
-      if (k < 1) id = requestAnimationFrame(paso)
+      poner(entreCajas(de, destino, k))
+      if (k < 1) vuelo.current = requestAnimationFrame(paso)
     }
-    escalar()
-    id = requestAnimationFrame(paso)
-    return () => cancelAnimationFrame(id)
-  }, [estado, zs, z, reducir, conFicha])
+    cancelAnimationFrame(vuelo.current)
+    vuelo.current = requestAnimationFrame(paso)
+    return () => cancelAnimationFrame(vuelo.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [estado, zs, reducir])
 
-  const ir = (nuevo) => {
-    setEstado(nuevo)
-    setConFicha(Object.keys(nuevo).length > 0)
+  // Recorrer: arrastrar con un dedo o el ratón, pellizcar con dos, rueda o trackpad. Al girar la pantalla, se acomoda.
+  useEffect(() => {
+    const el = svg.current
+    const dedos = new Map()
+    let gesto = null
+    const empezar = () => {
+      const pts = [...dedos.values()]
+      if (pts.length === 1) gesto = { x0: pts[0].x, y0: pts[0].y, c0: caja.current, movido: gesto?.movido ?? false }
+      else if (pts.length === 2) gesto = { d0: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1, m0: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, c0: caja.current, movido: true }
+    }
+    const abajoDedo = (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      cancelAnimationFrame(vuelo.current)
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (dedos.size === 1) arrastro.current = false
+      empezar()
+    }
+    const mover = (e) => {
+      if (!dedos.has(e.pointerId) || !gesto) return
+      dedos.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const { r, ancho, alto } = pantalla()
+      const pts = [...dedos.values()]
+      if (pts.length === 1 && gesto.x0 !== undefined) {
+        const dx = pts[0].x - gesto.x0
+        const dy = pts[0].y - gesto.y0
+        if (!gesto.movido && Math.hypot(dx, dy) < 6) return
+        gesto.movido = true
+        arrastro.current = true
+        const k = gesto.c0[2] / ancho
+        poner(limitar([gesto.c0[0] - dx * k, gesto.c0[1] - dy * k, gesto.c0[2], gesto.c0[3]]))
+      } else if (pts.length === 2 && gesto.d0) {
+        arrastro.current = true
+        const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1
+        const m = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }
+        const c = zoomEn(gesto.c0, gesto.d0 / d, (gesto.m0.x - r.left) / ancho, (gesto.m0.y - r.top) / alto)
+        const k = c[2] / ancho
+        poner(limitar([c[0] - (m.x - gesto.m0.x) * k, c[1] - (m.y - gesto.m0.y) * k, c[2], c[3]]))
+      }
+    }
+    const soltar = (e) => {
+      if (!dedos.delete(e.pointerId)) return
+      if (dedos.size) empezar()
+      else gesto = null
+    }
+    const rueda = (e) => {
+      e.preventDefault()
+      cancelAnimationFrame(vuelo.current)
+      const { r, ancho, alto } = pantalla()
+      const f = Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.01 : 0.002))
+      poner(limitar(zoomEn(caja.current, f, (e.clientX - r.left) / ancho, (e.clientY - r.top) / alto)))
+    }
+    const girar = () => {
+      const { ancho, alto } = pantalla()
+      poner(limitar(formaDe(caja.current, ancho, alto)))
+    }
+    el.addEventListener('pointerdown', abajoDedo)
+    window.addEventListener('pointermove', mover)
+    window.addEventListener('pointerup', soltar)
+    window.addEventListener('pointercancel', soltar)
+    el.addEventListener('wheel', rueda, { passive: false })
+    window.addEventListener('resize', girar)
+    return () => {
+      el.removeEventListener('pointerdown', abajoDedo)
+      window.removeEventListener('pointermove', mover)
+      window.removeEventListener('pointerup', soltar)
+      window.removeEventListener('pointercancel', soltar)
+      el.removeEventListener('wheel', rueda)
+      window.removeEventListener('resize', girar)
+    }
+  }, [])
+
+  // Al cambiar el detalle aparecen marcadores nuevos: hay que darles su tamaño.
+  useLayoutEffect(() => {
+    poner(caja.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detalle, estado])
+
+  const ir = (nuevo) => setEstado(nuevo)
+  // Tocar el mar (sin arrastrar) sube una capa.
+  const subir = () => {
+    if (estado.lugar && estado.caracol) return ir({ caracol: true })
+    ir(z && (estado.lugar || estado.atajo) ? { z: z.n } : {})
   }
-  // Tocar el mar sube una capa.
-  const subir = () => ir(z && (estado.lugar || estado.atajo) ? { z: z.n } : {})
-  const enfoque = estado.z
-  const lugares = z ? lugaresDe(z) : []
+  const { migas, titulo, sub } = titulos(estado, zs)
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-mar" onClick={subir}>
-      <svg ref={svg} viewBox={CAJA_MUNDO.join(' ')} preserveAspectRatio="xMidYMid meet" className="block size-full touch-manipulation select-none" role="group" aria-label="Mapa del plan: el caracol al centro y las zonas alrededor">
-        <rect x={-2000} y={-2000} width={5000} height={4600} className="fill-mar" />
+    <div
+      className="fixed inset-0 touch-none overflow-hidden bg-mar select-none"
+      onClickCapture={(e) => {
+        if (arrastro.current) {
+          e.stopPropagation()
+          e.preventDefault()
+          arrastro.current = false
+        }
+      }}
+      onClick={subir}
+    >
+      <svg ref={svg} viewBox={CAJA_MUNDO.join(' ')} preserveAspectRatio="xMidYMid slice" className="block size-full cursor-grab active:cursor-grabbing" role="group" aria-label="Mapa del plan: el caracol al centro y las zonas alrededor">
+        <defs>
+          {zs.map((x) => {
+            const [a, b] = x.x < CARACOL.x ? [x, CARACOL] : [CARACOL, x]
+            return <path key={x.id} id={`ruta-${x.n}`} d={`M${a.x} ${a.y} L${b.x} ${b.y}`} />
+          })}
+          {atajos.map((a) => (
+            <path key={a.id} id={`atajo-${a.id}`} d={a.a.x <= a.b.x ? curvaAtajo(a.a, a.b) : curvaAtajo(a.b, a.a)} />
+          ))}
+        </defs>
+        <rect x={-3000} y={-3000} width={7000} height={6600} className="fill-mar" />
         {Array.from({ length: 14 }, (_, i) => (
           <path key={i} d={`M${i * 80 - 40} ${40 + ((i * 37) % 560)} q 14 -6 28 0 t 28 0`} fill="none" className="stroke-mar-ola" strokeWidth={3} strokeLinecap="round" />
         ))}
@@ -265,108 +392,131 @@ export default function Mapa() {
           <path key={d} d={d} className="fill-tierra stroke-orilla" strokeWidth={3} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         ))}
 
-        {/* Atajos: por fuera, por el mar. Los de la zona elegida se resaltan. */}
+        {/* Atajos por el mar, con su nombre encima. */}
         {atajos.map((a) => {
-          const d = curvaAtajo(a.a, a.b)
-          const suyo = !enfoque || enfoque === a.a.n || enfoque === a.b.n
           const elegido = estado.atajo?.id === a.id
           return (
-            <Tocable key={a.id} etiqueta={`Atajo entre ${a.a.corto} y ${a.b.corto}`} ir={() => ir(enfoque && suyo ? { z: enfoque, atajo: a } : { atajo: a })} tenue={!suyo || (estado.atajo && !elegido)}>
-              <path d={d} fill="none" stroke="transparent" strokeWidth={26} vectorEffect="non-scaling-stroke" />
-              <path d={d} fill="none" className="stroke-zinc-900" strokeOpacity={elegido || enfoque ? 0.85 : 0.5} strokeWidth={elegido ? 6 : enfoque ? 4 : 3} strokeDasharray="9 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <Tocable key={a.id} etiqueta={`Atajo entre ${a.a.corto} y ${a.b.corto}`} ir={() => ir(z && (z.n === a.a.n || z.n === a.b.n) ? { z: z.n, atajo: a } : { atajo: a })} elegido={elegido}>
+              <use href={`#atajo-${a.id}`} fill="none" stroke="transparent" strokeWidth={26} vectorEffect="non-scaling-stroke" />
+              <use href={`#atajo-${a.id}`} fill="none" className="stroke-zinc-900" strokeOpacity={elegido ? 0.9 : 0.55} strokeWidth={elegido ? 6 : 3} strokeDasharray="9 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              {rutas && <EnCamino id={`atajo-${a.id}`} halo="var(--color-mar)">{`atajo ${a.a.x <= a.b.x ? `${a.a.corto} – ${a.b.corto}` : `${a.b.corto} – ${a.a.corto}`}`}</EnCamino>}
             </Tocable>
           )
         })}
 
-        {/* Caminos del caracol a cada zona. El de la zona elegida se resalta. */}
+        {/* Caminos del caracol a cada zona, con su nombre encima y en su dirección. */}
         {zs.map((x) => {
-          const d = `M${CARACOL.x} ${CARACOL.y} L${x.x} ${x.y}`
-          const suyo = enfoque === x.n
+          const elegido = estado.z === x.n && (!estado.lugar || estado.lugar === 'camino') && !estado.atajo
           return (
-            <Tocable key={x.id} etiqueta={`Camino del caracol a ${x.corto}`} ir={() => ir({ z: x.n, lugar: 'camino' })} tenue={(enfoque && !suyo) || (suyo && estado.lugar && estado.lugar !== 'camino') || estado.atajo}>
-              <path d={d} fill="none" stroke="transparent" strokeWidth={26} vectorEffect="non-scaling-stroke" />
-              <path d={d} fill="none" stroke={color(x)} strokeWidth={suyo ? 12 : 7} strokeDasharray={x.aprobada ? undefined : suyo ? '4 10' : '3 11'} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <Tocable key={x.id} etiqueta={`Camino del caracol a ${x.corto}`} ir={() => ir({ z: x.n, lugar: 'camino' })} elegido={elegido}>
+              <use href={`#ruta-${x.n}`} fill="none" stroke="transparent" strokeWidth={26} vectorEffect="non-scaling-stroke" />
+              <use href={`#ruta-${x.n}`} fill="none" stroke={color(x)} strokeWidth={elegido ? 12 : 7} strokeDasharray={x.aprobada ? undefined : '3 11'} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              {rutas && <EnCamino id={`ruta-${x.n}`} halo="var(--color-tierra)">camino al caracol</EnCamino>}
             </Tocable>
           )
         })}
 
-        {/* La zona elegida: su guarida en su lugar, y los puntos de la rama gris y el alto riesgo. */}
-        {z &&
-          lugares
-            .filter((L) => L.k !== 'guarida' && L.k !== 'camino')
-            .map((L) => {
-              const c = lugarPos(z, L.k)
+        {/* De cerca, cada zona es su guarida con sus puntos; muy de cerca, sus salas. */}
+        {detalle >= 2 &&
+          zs.map((x) =>
+            lugaresDe(x).map((L) => {
+              const c = lugarPos(x, L.k)
+              const elegido = estado.z === x.n && estado.lugar === L.k
+              if (detalle === 3 && L.salas.length) return <Salas key={`${x.n}${L.k}`} z={x} L={L} ir={() => ir({ z: x.n, lugar: L.k })} elegido={elegido} />
+              if (L.k === 'camino') return null
+              if (L.k === 'guarida')
+                return (
+                  <Tocable key={`${x.n}${L.k}`} etiqueta={nombreLugar(x, L)} ir={() => ir({ z: x.n, lugar: L.k })} en={c} elegido={elegido}>
+                    <circle cx={c.x} cy={c.y} r={20} fill="transparent" />
+                    <path className="aro fill-white" d={`M${c.x - 9} ${c.y - 1} L${c.x} ${c.y - 10} L${c.x + 9} ${c.y - 1} V${c.y + 8} H${c.x - 9} Z`} stroke={color(x)} strokeWidth={elegido ? 3.5 : 2.5} strokeLinejoin="round" strokeDasharray={x.aprobada ? undefined : '3 2.5'} />
+                    <Nombre x={c.x} y={c.y + 22}>{nombreLugar(x, L)}</Nombre>
+                  </Tocable>
+                )
               return (
-                <path key={`c${L.k}`} d={`M${z.x} ${z.y} L${c.x} ${c.y}`} stroke={PUNTO[L.k]} strokeWidth={3} strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" className={`transition-opacity duration-300 ${estado.lugar && estado.lugar !== L.k ? 'opacity-30' : ''}`} />
+                <g key={`${x.n}${L.k}`}>
+                  <path d={`M${x.x} ${x.y} L${c.x} ${c.y}`} stroke={PUNTO[L.k]} strokeWidth={2.5} strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                  <Tocable etiqueta={nombreLugar(x, L)} ir={() => ir({ z: x.n, lugar: L.k })} en={c} elegido={elegido}>
+                    <circle cx={c.x} cy={c.y} r={16} fill="transparent" />
+                    <circle className="aro" cx={c.x} cy={c.y} r={elegido ? 7 : 5.5} fill={PUNTO[L.k]} stroke="var(--color-white)" strokeWidth={1.8} />
+                    <Nombre x={c.x} y={c.y + 18} tam={11}>{L.nombre}</Nombre>
+                  </Tocable>
+                </g>
               )
-            })}
-        {z &&
-          lugares.map((L) => {
-            if (estado.lugar === L.k && L.salas.length) return <Salas key={L.k} z={z} L={L} />
-            if (L.k === 'camino') return null
-            const c = lugarPos(z, L.k)
-            const tenue = (estado.lugar && estado.lugar !== L.k) || estado.atajo
-            if (L.k === 'guarida')
-              return (
-                <Tocable key={L.k} etiqueta={nombreLugar(z, L)} ir={() => ir({ z: z.n, lugar: L.k })} tenue={tenue} escala={{ x: c.x, y: c.y, base: ANCHO_ZONA }}>
-                  <circle cx={c.x} cy={c.y} r={18} fill="transparent" />
-                  <path className="aro fill-white" d={`M${c.x - 9} ${c.y - 1} L${c.x} ${c.y - 10} L${c.x + 9} ${c.y - 1} V${c.y + 8} H${c.x - 9} Z`} stroke={color(z)} strokeWidth={2.5} strokeLinejoin="round" strokeDasharray={z.aprobada ? undefined : '3 2.5'} />
-                  <Nombre x={c.x} y={c.y + 19} tam={7.5} borde={2}>Guarida</Nombre>
-                </Tocable>
-              )
+            }),
+          )}
+
+        {/* De lejos, las zonas. */}
+        {detalle === 1 &&
+          zs.map((x) => (
+            <Tocable key={x.id} etiqueta={`Zona ${x.n}, ${x.corto}, ${x.region}`} ir={() => ir({ z: x.n })} en={x} elegido={estado.z === x.n}>
+              <circle cx={x.x} cy={x.y} r={26} fill="transparent" />
+              <circle className="aro fill-white" cx={x.x} cy={x.y} r={15} stroke={color(x)} strokeWidth={estado.z === x.n ? 4 : 3} strokeDasharray={x.aprobada ? undefined : '5 4'} />
+              <text x={x.x} y={x.y + 4.5} textAnchor="middle" className="pointer-events-none fill-zinc-900 font-titulo font-bold" style={{ fontSize: 13 }}>{x.n}</text>
+              <Nombre x={x.x} y={x.y + 31} tam={13}>{x.corto}</Nombre>
+            </Tocable>
+          ))}
+
+        {/* El caracol: una isla que se acerca como lo demás; de cerca, sus lugares. */}
+        <Tocable etiqueta={CARACOL.nombre} ir={() => ir({ caracol: true })} elegido={estado.caracol && !estado.lugar}>
+          <ellipse cx={CARACOL.x} cy={CARACOL.y} rx={30} ry={20} className="aro fill-tierra-isla stroke-orilla" strokeWidth={estado.caracol ? 4 : 3} vectorEffect="non-scaling-stroke" />
+          <path d={`M${CARACOL.x} ${CARACOL.y - 2} a3 3 0 1 1 6 0 a6 6 0 1 1 -12 0 a9 9 0 1 1 18 0 a12 12 0 1 1 -24 0`} fill="none" className="stroke-zinc-900" strokeOpacity={detalle >= 2 ? 0.25 : 1} strokeWidth={2.2} vectorEffect="non-scaling-stroke" />
+        </Tocable>
+        {detalle === 1 && (
+          <g data-en={`${CARACOL.x} ${CARACOL.y + 20}`} className="pointer-events-none">
+            <Nombre x={CARACOL.x} y={CARACOL.y + 20 + 14} tam={11} halo="var(--color-mar)">El caracol</Nombre>
+          </g>
+        )}
+        {detalle >= 2 &&
+          CARACOL.lugares.map((l) => {
+            const c = { x: CARACOL.x + l.dx, y: CARACOL.y + l.dy }
             return (
-              <Tocable key={L.k} etiqueta={nombreLugar(z, L)} ir={() => ir({ z: z.n, lugar: L.k })} tenue={tenue} escala={{ x: c.x, y: c.y, base: ANCHO_ZONA }}>
+              <Tocable key={l.k} etiqueta={`${l.nombre}, en el caracol`} ir={() => ir({ caracol: true, lugar: l.k })} en={c} elegido={estado.caracol && estado.lugar === l.k}>
                 <circle cx={c.x} cy={c.y} r={14} fill="transparent" />
-                <circle className="aro" cx={c.x} cy={c.y} r={5.5} fill={PUNTO[L.k]} stroke="var(--color-white)" strokeWidth={1.8} />
-                <Nombre x={c.x} y={c.y + 15} tam={6.5} borde={2}>{L.nombre}</Nombre>
+                <circle cx={c.x} cy={c.y} r={4.5} className="aro fill-white stroke-zinc-900" strokeWidth={1.5} />
+                <Nombre x={c.x} y={c.y + 15} tam={10} halo="var(--color-tierra-isla)">{l.nombre}</Nombre>
               </Tocable>
             )
           })}
-
-        {/* Las zonas (la elegida ya se ve como su guarida). */}
-        {zs.map((x) =>
-          enfoque === x.n ? null : (
-            <Tocable key={x.id} etiqueta={`Zona ${x.n}, ${x.corto}, ${x.region}`} ir={() => ir({ z: x.n })} tenue={(enfoque && enfoque !== x.n) || (estado.atajo && estado.atajo.a.n !== x.n && estado.atajo.b.n !== x.n)} escala={{ x: x.x, y: x.y, base: CAJA_MUNDO[2] }}>
-              <circle cx={x.x} cy={x.y} r={44} fill="transparent" />
-              <circle className="aro fill-white" cx={x.x} cy={x.y} r={26} stroke={color(x)} strokeWidth={4} strokeDasharray={x.aprobada ? undefined : '6 5'} />
-              <text x={x.x} y={x.y + 7} textAnchor="middle" className="pointer-events-none fill-zinc-900 font-titulo font-bold" style={{ fontSize: 20 }}>{x.n}</text>
-              <Nombre x={x.x} y={x.y + 50} tam={22} borde={5}>{x.corto}</Nombre>
-            </Tocable>
-          ),
-        )}
-
-        <Tocable etiqueta={CARACOL.nombre} ir={() => ir({ caracol: true })} tenue={!!enfoque || !!estado.atajo} escala={{ x: CARACOL.x, y: CARACOL.y, base: CAJA_MUNDO[2] }}>
-          <ellipse cx={CARACOL.x} cy={CARACOL.y} rx={30} ry={20} className="aro fill-tierra-isla stroke-orilla" strokeWidth={3} />
-          <path d={`M${CARACOL.x} ${CARACOL.y - 2} a3 3 0 1 1 6 0 a6 6 0 1 1 -12 0 a9 9 0 1 1 18 0 a12 12 0 1 1 -24 0`} fill="none" className="stroke-zinc-900" strokeWidth={2.2} />
-        </Tocable>
       </svg>
 
-      {/* Arriba, el nombre de lo que tocaste. */}
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+var(--alto-arriba,0px))] flex px-3 sm:px-5">
-        <Arriba estado={estado} zs={zs} ir={ir} />
-      </div>
+      {/* Orillas: un leve desenfoque y un velo para que el texto blanco se lea. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 backdrop-blur-[3px] [mask-image:radial-gradient(ellipse_at_center,transparent_52%,black_100%)]" />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_bottom,var(--color-velo)_0%,transparent_24%,transparent_52%,var(--color-velo)_100%)]" />
 
-      {/* Abajo, su contenido y el almanaque. */}
-      <div className={`pointer-events-none fixed inset-x-0 ${SOBRE_BARRA} flex items-end gap-2 px-3 sm:px-5`}>
+      {/* Arriba, el nombre. */}
+      <header ref={arriba} className={`pointer-events-none fixed inset-x-0 top-[calc(max(0.75rem,env(safe-area-inset-top))+var(--alto-arriba,0px))] flex flex-col gap-0.5 px-4 text-blanco sm:px-6 ${SOMBRA}`}>
+        {migas.length > 0 && (
+          <nav aria-label="Dónde estás en el mapa" className="pointer-events-auto -ml-2 flex flex-wrap items-center font-dato text-xs" onClick={(e) => e.stopPropagation()}>
+            {migas.map(([nombre, destino]) => (
+              <button key={nombre} type="button" onClick={() => ir(destino)} className="flex min-h-8 items-center gap-0.5 rounded-full px-2 font-medium text-blanco/90">
+                <Flecha width={12} height={12} className="rotate-180" />
+                {nombre}
+              </button>
+            ))}
+          </nav>
+        )}
+        <h2 className="max-w-xl font-titulo text-2xl leading-tight font-bold tracking-tight">{titulo}</h2>
+        <p className="max-w-md text-sm leading-snug text-blanco/85">{sub}</p>
+      </header>
+
+      {/* Abajo, el contenido (siempre abierto mientras haya algo elegido) y el almanaque. */}
+      <div className={`pointer-events-none fixed inset-x-0 ${SOBRE_BARRA} flex items-end gap-3 px-4 sm:px-6`}>
         <div className="flex min-w-0 flex-1">
           <AnimatePresence mode="wait">
-            {conFicha && (
+            {abierto && (
               <motion.section
+                ref={abajo}
                 key={JSON.stringify({ ...estado, atajo: estado.atajo?.id })}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 16, transition: { duration: 0.12 } }}
+                exit={{ opacity: 0, y: 12, transition: { duration: 0.12 } }}
                 transition={RESORTE.suave}
                 aria-live="polite"
-                aria-label="Contenido"
+                aria-label={`Contenido: ${titulo}`}
                 onClick={(e) => e.stopPropagation()}
-                className={`pointer-events-auto relative flex max-h-[min(20rem,38dvh)] w-full max-w-md flex-col gap-2 overflow-y-auto rounded-3xl border-t-4 px-4 pt-4 pb-4 [&>*:first-child]:pr-8 text-base leading-snug text-zinc-700 ${VIDRIO}`}
-                style={{ borderTopColor: z ? color(z) : 'var(--color-zinc-400)' }}
+                className={`pointer-events-auto flex max-h-[min(22rem,38dvh)] w-full max-w-md flex-col gap-2 overflow-y-auto pr-1 text-base leading-snug text-blanco ${SOMBRA} [scrollbar-width:thin]`}
               >
                 <Contenido estado={estado} zs={zs} atajos={atajos} ir={ir} />
-                <Pulsable onClick={() => setConFicha(false)} aria-label="Cerrar" className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-zinc-100 text-base font-bold text-zinc-700">
-                  ×
-                </Pulsable>
               </motion.section>
             )}
           </AnimatePresence>
@@ -376,7 +526,7 @@ export default function Mapa() {
           onClick={(e) => e.stopPropagation()}
           aria-label={z ? `Abrir el almanaque en la zona ${z.n}, ${z.corto}` : 'Abrir el almanaque'}
           title="Almanaque"
-          className="pointer-events-auto ml-auto flex min-h-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-zinc-900 px-2.5 text-fondo no-underline shadow-[0_8px_24px_rgb(16_18_28/0.3)]"
+          className={`pointer-events-auto ml-auto flex min-h-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl border border-blanco/85 px-2.5 text-blanco no-underline ${SOMBRA}`}
         >
           <Especies width={24} height={24} />
           <span className="text-[0.7rem] leading-none font-bold">Almanaque</span>

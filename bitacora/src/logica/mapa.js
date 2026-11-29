@@ -14,7 +14,13 @@ export const CARACOL = {
   y: 228,
   nombre: 'El caracol',
   texto: 'No es de ninguna zona: de aquí sale cada camino. Aquí crece el árbol de los ritmos, que es donde se nombra lo aprendido (paso 2 del ciclo).',
-  lista: ['Árbol de los ritmos: nombra cada lección con un ejemplo real.', 'Puesto del mercado; en luna llena, el mercado lleno.', 'La Gran Canción: la práctica de 4.2.', 'Un hueco para dormir y cambiar la hora.'],
+  // Sus lugares, en la isla (dx y dy desde el centro). Se ven al acercarse.
+  lugares: [
+    { k: 'arbol', nombre: 'Árbol de los ritmos', dx: -14, dy: -7, texto: 'Nombra cada lección con un ejemplo real (paso 2 del ciclo). De aquí salen los géneros como recetas de piezas.' },
+    { k: 'mercado', nombre: 'Mercado', dx: 14, dy: -6, texto: 'Un puesto para tradear con cada tribu; en luna llena, el mercado se llena.' },
+    { k: 'cancion', nombre: 'La Gran Canción', dx: 12, dy: 9, texto: 'La práctica de 4.2: ritmo, melodía y armonía juntos, en luna llena.' },
+    { k: 'hueco', nombre: 'Hueco para dormir', dx: -12, dy: 8, texto: 'Para dormir y cambiar la hora del día.' },
+  ],
 }
 
 /** Los continentes a grandes rasgos: América, Europa, África y Asia. */
@@ -203,6 +209,7 @@ export const salaPos = (c, n, i) => ({ x: c.x - ((n - 1) * 15) / 2 + i * 15, y: 
 
 /** Lo que se ve en pantalla según dónde estás: el mundo, una zona o un lugar. */
 export const cajaDe = (estado, zs) => {
+  if (estado.caracol) return estado.lugar ? [CARACOL.x - 35, CARACOL.y - 25, 70, 50] : [CARACOL.x - 45, CARACOL.y - 32, 90, 64]
   const z = zs.find((x) => x.n === estado.z)
   if (!z) return CAJA_MUNDO
   if (!estado.lugar) return [z.x - ANCHO_ZONA / 2, z.y - 80, ANCHO_ZONA, 160]
@@ -210,6 +217,45 @@ export const cajaDe = (estado, zs) => {
   const n = lugaresDe(z).find((l) => l.k === estado.lugar)?.salas.length || 2
   const w = Math.max(60, n * 15 + 26)
   return [c.x - w / 2, c.y - w * 0.42, w, w * 0.84]
+}
+
+/**
+ * Qué tanto detalle se ve según qué tan cerca estás (unidades del mundo por píxel de pantalla):
+ * 1 el mundo con sus zonas, 2 las guaridas, los lugares y el caracol por dentro, 3 las salas.
+ */
+export const detalleDe = (caja, ancho) => {
+  const k = caja[2] / ancho
+  return k < 0.36 ? 3 : k < 0.75 ? 2 : 1
+}
+
+/**
+ * La caja que se ve en pantalla para mostrar `caja` en el hueco libre entre el título (arriba) y el contenido (abajo).
+ * pantalla: { ancho, alto, arriba, abajo } en píxeles. Siempre tiene la forma de la pantalla.
+ */
+export const encuadrar = (caja, { ancho, alto, arriba, abajo }) => {
+  const libre = Math.max(alto - arriba - abajo, alto * 0.3)
+  const k = Math.max((caja[2] * 1.12) / ancho, (caja[3] * 1.12) / libre)
+  return [caja[0] + caja[2] / 2 - (ancho * k) / 2, caja[1] + caja[3] / 2 - (arriba + libre / 2) * k, ancho * k, alto * k]
+}
+
+/** Acercar o alejar (f < 1 acerca) dejando quieto el punto de la pantalla en (fx, fy), de 0 a 1. */
+export const zoomEn = (caja, f, fx, fy) => {
+  const [x, y, w, h] = caja
+  const px = x + fx * w
+  const py = y + fy * h
+  return [px - fx * w * f, py - fy * h * f, w * f, h * f]
+}
+
+/** Que no se salga del mundo ni se acerque o aleje de más (la forma de la caja no cambia). */
+export const limitar = (caja) => {
+  let [x, y, w, h] = caja
+  const m = Math.min(w, h)
+  const grande = Math.max(w, h) / 2400
+  const f = m < 40 ? 40 / m : grande > 1 ? 1 / grande : 1
+  if (f !== 1) [x, y, w, h] = zoomEn([x, y, w, h], f, 0.5, 0.5)
+  const cx = Math.min(Math.max(x + w / 2, 0), 1000)
+  const cy = Math.min(Math.max(y + h / 2, 0), 600)
+  return [cx - w / 2, cy - h / 2, w, h]
 }
 
 /** Paso intermedio entre dos cajas (k de 0 a 1, con entrada y salida suaves). */

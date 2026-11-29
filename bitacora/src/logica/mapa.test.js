@@ -56,3 +56,40 @@ describe('mapa del plan', () => {
     expect(zonaPedida('#/juego/almanaque')).toBe(null)
   })
 })
+
+describe('recorrer el mapa', () => {
+  it('el detalle crece al acercarse', async () => {
+    const { detalleDe } = await import('./mapa.js')
+    expect(detalleDe([0, 0, 1000, 2000], 400)).toBe(1)
+    expect(detalleDe([0, 0, 200, 400], 400)).toBe(2)
+    expect(detalleDe([0, 0, 100, 200], 400)).toBe(3)
+  })
+
+  it('el zoom deja quieto el punto que se toca', async () => {
+    const { zoomEn } = await import('./mapa.js')
+    const c = zoomEn([0, 0, 100, 50], 0.5, 0.25, 0.5)
+    expect(c[0] + 0.25 * c[2]).toBeCloseTo(25)
+    expect(c[1] + 0.5 * c[3]).toBeCloseTo(25)
+    expect(c[2]).toBe(50)
+  })
+
+  it('no se sale del mundo ni se acerca de más', async () => {
+    const { limitar } = await import('./mapa.js')
+    const lejos = limitar([5000, 5000, 100, 200])
+    expect(lejos[0] + lejos[2] / 2).toBe(1000)
+    expect(Math.min(limitar([0, 0, 4, 8])[2], limitar([0, 0, 4, 8])[3])).toBeCloseTo(40)
+  })
+
+  it('encuadra en el hueco libre y con la forma de la pantalla', async () => {
+    const { encuadrar } = await import('./mapa.js')
+    const c = encuadrar([100, 100, 100, 100], { ancho: 400, alto: 800, arriba: 100, abajo: 300 })
+    expect(c[3] / c[2]).toBeCloseTo(2)
+    const k = c[2] / 400
+    expect(c[1] + (100 + 200) * k).toBeCloseTo(150)
+  })
+
+  it('el caracol también se acerca', () => {
+    expect(cajaDe({ caracol: true }, zs())[2]).toBeLessThan(CAJA_MUNDO[2])
+  })
+})
+const zs = () => zonasDelMapa()
