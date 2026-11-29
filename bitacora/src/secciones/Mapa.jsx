@@ -17,7 +17,7 @@ const SOMBRA = '[text-shadow:0_1px_3px_rgb(0_0_0/0.55),0_0_14px_rgb(0_0_0/0.35)]
 const px = (n) => `calc(var(--k, 1) * ${n}px)`
 
 /** Algo del mapa que se toca. `en` lo mantiene del mismo tamaño en pantalla, centrado en ese punto. */
-function Tocable({ etiqueta, ir, en, elegido, children }) {
+function Tocable({ etiqueta, ir, en, elegido, tenue, children }) {
   return (
     <g
       role="button"
@@ -25,7 +25,7 @@ function Tocable({ etiqueta, ir, en, elegido, children }) {
       aria-label={etiqueta}
       aria-pressed={elegido ? true : undefined}
       data-en={en ? `${en.x} ${en.y}` : undefined}
-      className="cursor-pointer outline-none [&:focus-visible_.aro]:stroke-blanco focus-visible:outline-none [&:focus-visible_.aro]:[stroke-width:3]"
+      className={`cursor-pointer outline-none transition-opacity duration-300 focus-visible:outline-none motion-reduce:transition-none [&:focus-visible_.aro]:stroke-blanco [&:focus-visible_.aro]:[stroke-width:3] ${tenue ? 'opacity-30' : ''}`}
       onClick={(e) => {
         e.stopPropagation()
         ir()
@@ -242,6 +242,8 @@ export default function Mapa() {
   const abajo = useRef(null)
   const z = zs.find((x) => x.n === estado.z)
   const abierto = Object.keys(estado).length > 0
+  // Con un lugar abierto, lo demás se apaga y pierde su nombre.
+  const enLugar = !!estado.lugar
 
   const pantalla = () => {
     const r = svg.current.getBoundingClientRect()
@@ -414,10 +416,10 @@ export default function Mapa() {
         {atajos.map((a) => {
           const elegido = estado.atajo?.id === a.id
           return (
-            <Tocable key={a.id} etiqueta={`Atajo entre ${a.a.corto} y ${a.b.corto}`} ir={() => ir(z && (z.n === a.a.n || z.n === a.b.n) ? { z: z.n, atajo: a } : { atajo: a })} elegido={elegido}>
+            <Tocable key={a.id} etiqueta={`Atajo entre ${a.a.corto} y ${a.b.corto}`} ir={() => ir(z && (z.n === a.a.n || z.n === a.b.n) ? { z: z.n, atajo: a } : { atajo: a })} elegido={elegido} tenue={enLugar}>
               <use href={`#atajo-${a.id}`} fill="none" stroke="transparent" strokeWidth={26} vectorEffect="non-scaling-stroke" />
               <use href={`#atajo-${a.id}`} fill="none" className="stroke-zinc-900" strokeOpacity={elegido ? 0.9 : 0.55} strokeWidth={elegido ? 6 : 3} strokeDasharray="9 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-              {rutas && <EnCamino id={`atajo-${a.id}`} halo="var(--color-mar)">{`atajo ${a.a.x <= a.b.x ? `${a.a.corto} – ${a.b.corto}` : `${a.b.corto} – ${a.a.corto}`}`}</EnCamino>}
+              {rutas && !enLugar && <EnCamino id={`atajo-${a.id}`} halo="var(--color-mar)">{`atajo ${a.a.x <= a.b.x ? `${a.a.corto} – ${a.b.corto}` : `${a.b.corto} – ${a.a.corto}`}`}</EnCamino>}
             </Tocable>
           )
         })}
@@ -425,11 +427,12 @@ export default function Mapa() {
         {/* Caminos del caracol a cada zona, con su nombre encima y en su dirección. */}
         {zs.map((x) => {
           const elegido = estado.z === x.n && (!estado.lugar || estado.lugar === 'camino') && !estado.atajo
+          const abiertoAqui = estado.z === x.n && estado.lugar === 'camino'
           return (
-            <Tocable key={x.id} etiqueta={`Camino del caracol a ${x.corto}`} ir={() => ir({ z: x.n, lugar: 'camino' })} elegido={elegido}>
+            <Tocable key={x.id} etiqueta={`Camino del caracol a ${x.corto}`} ir={() => ir({ z: x.n, lugar: 'camino' })} elegido={elegido} tenue={enLugar && !abiertoAqui}>
               <use href={`#ruta-${x.n}`} fill="none" stroke="transparent" strokeWidth={26} vectorEffect="non-scaling-stroke" />
               <use href={`#ruta-${x.n}`} fill="none" stroke={color(x)} strokeWidth={elegido ? 12 : 7} strokeDasharray={x.aprobada ? undefined : '3 11'} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-              {rutas && <EnCamino id={`ruta-${x.n}`} halo="var(--color-tierra)">camino al caracol</EnCamino>}
+              {rutas && !enLugar && <EnCamino id={`ruta-${x.n}`} halo="var(--color-tierra)">camino al caracol</EnCamino>}
             </Tocable>
           )
         })}
@@ -445,24 +448,24 @@ export default function Mapa() {
                 const piezas = []
                 if (L.k === 'rama' || L.k === 'riesgo')
                   piezas.push(
-                    <motion.path key={`${llave}-linea`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} d={`M${x.x} ${x.y} L${c.x} ${c.y}`} stroke={PUNTO[L.k]} strokeWidth={2.5} strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />,
+                    <motion.path key={`${llave}-linea`} initial={{ opacity: 0 }} animate={{ opacity: enLugar ? 0.3 : 1 }} exit={{ opacity: 0 }} d={`M${x.x} ${x.y} L${c.x} ${c.y}`} stroke={PUNTO[L.k]} strokeWidth={2.5} strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />,
                   )
                 if (elegido && L.salas.length) return [...piezas, <Salas key={`${llave}-salas`} z={x} L={L} ir={() => ir({ z: x.n, lugar: L.k })} elegido />]
                 if (L.k === 'camino') return piezas
                 piezas.push(
                   <Isla key={`${llave}-isla`}>
-                    <Tocable etiqueta={nombreLugar(x, L)} ir={() => ir({ z: x.n, lugar: L.k })} en={c} elegido={elegido}>
+                    <Tocable etiqueta={nombreLugar(x, L)} ir={() => ir({ z: x.n, lugar: L.k })} en={c} elegido={elegido} tenue={enLugar && !elegido}>
                       {L.k === 'guarida' ? (
                         <>
                           <circle cx={c.x} cy={c.y} r={20} fill="transparent" />
                           <path className="aro fill-white" d={`M${c.x - 9} ${c.y - 1} L${c.x} ${c.y - 10} L${c.x + 9} ${c.y - 1} V${c.y + 8} H${c.x - 9} Z`} stroke={color(x)} strokeWidth={2.5} strokeLinejoin="round" strokeDasharray={x.aprobada ? undefined : '3 2.5'} />
-                          <Nombre x={c.x} y={c.y + 22}>{nombreLugar(x, L)}</Nombre>
+                          {!enLugar && <Nombre x={c.x} y={c.y + 22}>{nombreLugar(x, L)}</Nombre>}
                         </>
                       ) : (
                         <>
                           <circle cx={c.x} cy={c.y} r={16} fill="transparent" />
                           <circle className="aro" cx={c.x} cy={c.y} r={5.5} fill={PUNTO[L.k]} stroke="var(--color-blanco)" strokeWidth={1.8} />
-                          <Nombre x={c.x} y={c.y + 18} tam={11}>{L.nombre}</Nombre>
+                          {!enLugar && <Nombre x={c.x} y={c.y + 18} tam={11}>{L.nombre}</Nombre>}
                         </>
                       )}
                     </Tocable>
@@ -511,10 +514,10 @@ export default function Mapa() {
                   animate={{ x: 0, y: 0, scale: 1, opacity: 1, transition: { ...RESORTE.suave, delay: 0.1 + i * 0.05 } }}
                   exit={{ x: -l.dx, y: -l.dy, scale: 0.2, opacity: 0, transition: { duration: 0.2 } }}
                 >
-                  <Tocable etiqueta={`${l.nombre}, en el caracol`} ir={() => ir({ caracol: true, lugar: l.k })} en={c} elegido={estado.lugar === l.k}>
+                  <Tocable etiqueta={`${l.nombre}, en el caracol`} ir={() => ir({ caracol: true, lugar: l.k })} en={c} elegido={estado.lugar === l.k} tenue={enLugar && estado.lugar !== l.k}>
                     <circle cx={c.x} cy={c.y} r={14} fill="transparent" />
                     <circle cx={c.x} cy={c.y} r={estado.lugar === l.k ? 6 : 4.5} className="aro fill-white stroke-zinc-900" strokeWidth={1.5} />
-                    <Nombre x={c.x} y={c.y + 15} tam={10} halo="var(--color-tierra-isla)">{l.nombre}</Nombre>
+                    {(!enLugar || estado.lugar === l.k) && <Nombre x={c.x} y={c.y + 15} tam={10} halo="var(--color-tierra-isla)">{l.nombre}</Nombre>}
                   </Tocable>
                 </motion.g>
               )
@@ -569,7 +572,7 @@ export default function Mapa() {
               aria-live="polite"
               aria-label={`Contenido: ${titulo}`}
               onClick={(e) => e.stopPropagation()}
-              className={`pointer-events-auto flex max-h-[min(24rem,40dvh)] w-full max-w-xl flex-col gap-2 overflow-y-auto pr-1 text-base leading-snug text-blanco ${SOMBRA} [scrollbar-width:thin]`}
+              className={`pointer-events-auto flex max-h-[min(25rem,42dvh)] w-full max-w-xl flex-col gap-2 overflow-y-auto pt-6 pr-1 text-base leading-snug text-blanco ${SOMBRA} [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,transparent,black_1.75rem)]`}
             >
               <Contenido estado={estado} zs={zs} atajos={atajos} ir={ir} />
             </motion.section>
