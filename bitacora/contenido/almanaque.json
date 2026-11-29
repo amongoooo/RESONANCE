@@ -1300,6 +1300,29 @@
  ],
  "globales": [
   {
+   "id": "plan-de-aprendizaje",
+   "altura": "—",
+   "avisosEscucha": "",
+   "avisosManda": "",
+   "datos": [],
+   "editado": "2026-11-28",
+   "ensena": "Que el juego sigue al aprendizaje, no al revés",
+   "estado": "aprobada",
+   "estados": "",
+   "inspira": "",
+   "juego": "- Prioridad (28 nov.): primero un buen plan de aprendizaje y el juego se arma alrededor. Si algo no cabe para mayo, el juego es escalable y se sigue agregando después.\n- Ciclo de cada lección: 1) Sentir en la guarida, con la tribu, donde fallar no cuesta. 2) Nombrar: un pulso o el árbol de los ritmos le pone nombre y da un ejemplo real con una relación tipo «si X sube, Y baja», sin fórmulas. 3) Practicar en los caminos, en contextos distintos y cada vez un poco más difícil. 4) Combinar con lo de otras zonas en los atajos y el alto riesgo.\n- Nombrar es el paso clave: lo que se aprende sin nombre en un juego casi no pasa a un examen.\n- Zona 1 (aprobada el 28 nov.), 9 lecciones: 1.1 el pulso, 1.2 el tempo, 1.3 el «1» del compás, 1.4 contestar en el 2 y el 4, 1.5 partir el pulso, 1.6 capas, 1.7 lo grave viaja por el suelo, 1.8 el sonido necesita por dónde viajar, 1.9 resonancia.\n- Recorrido de la zona 1 (aprobado el 28 nov.), 10 salas. Guarida: S1 entrada (1.1), S2 bombo (1.3, regalo Pisotón 1.7), S3 caja (1.4, regalo Eco hueco), S4 hi-hat (1.5, favor 1.2), S5 arboleda (1.6 y la cosecha 1.9). Camino al caracol: S6 ranas (1.4), S7 enjambre (1.1), S8 el que siente el suelo (1.7). Rama gris opcional que abre el Eco hueco: S9 sin sonido (1.8, pulso), S10 hueco (1.9, pulso). Si la semana 9 se aprieta, la rama baja a 1 sala. S11, la madriguera de alto riesgo, solo si sobra la semana 12.\n- Zonas 2 a 4: ideas a futuro que pueden cambiar (Melodía: grave y agudo, la cuerda, afinar, una melodía; Armonía: notas a la vez, volumen, dejar espacio; Mezcla: así nace un género, todo junto). Para después de la 1.0: interferencia con la perilla de fase, eco, timbre y sonar más o menos fuerte.\n- Temario completo y mapa: https://claude.ai/artifact/DbyJKAVF2UscUEqjR9UMiH",
+   "mecanicas": [],
+   "nombre": "Plan de aprendizaje",
+   "notas": "Aprobado el 28 nov. (el ciclo, la zona 1 y su recorrido). Las zonas 2 a 4 se retoman después de cerrar la zona 1.",
+   "orden": 5,
+   "real": "",
+   "resumen": "Cada lección se siente en la guarida, se nombra en un pulso o en el árbol, se practica en los caminos y se combina en los atajos y el alto riesgo. El temario dice qué se aprende en cada lugar, y de ahí salen las salas.",
+   "riesgos": "- Falta decidir cómo se mide cada lección de la zona 1: al menos una pregunta del examen y una medida de la telemetría por lección.\n- La puerta de la semana 4 usa la perilla de frecuencia, que es de la zona 2: como prueba del sintonizador está bien.",
+   "semana": "",
+   "tipo": "Progresión",
+   "zona": "Todas"
+  },
+  {
    "id": "reloj-musical",
    "altura": "—",
    "avisosEscucha": "- El pulso de la perilla.",
@@ -2165,12 +2188,12 @@
    "avisosEscucha": "",
    "avisosManda": "",
    "datos": [],
-   "editado": "2026-11-27",
+   "editado": "2026-11-28",
    "ensena": "Curiosidad: que se oiga antes de verse",
    "estado": "aprobada",
    "estados": "",
    "inspira": "",
-   "juego": "- El mundo tiene tres piezas: el caracol al centro, las guaridas (las zonas de cada tribu) y los caminos entre ellas (ver «Caminos entre guaridas»). Las guaridas se exploran y casi no tienen depredadores; los depredadores viven en los caminos.\n- Los puzzles diseñados se hacen en las guaridas con los miembros de la tribu (aprender conceptos y práctica básica). En los caminos hay retos pequeños de caza y de movimiento para pasar las salas. Explorar los caminos y las otras zonas desbloquea ritmos más interesantes.\n- El camino principal va en orden (ritmo, melodía, armonía, mezcla) porque cada concepto se apoya en el anterior.\n- Hay atajos escondidos entre zonas vecinas que solo se abren con lo aprendido en otra, y salas grises opcionales por todos lados.\n- Lo que abre caminos: una habilidad (Pisotón, Eco hueco), más oído (oír lo escondido), dirigir con luz lo que ya hay en la sala o llevar una pieza a otra tribu.\n- La hora del día cambia qué hay en cada sala (ver «Hora del día»).\n- Ya está en la historia, «guiar sin presionar»: el camino principal suena y tiene color; los opcionales están grises y en silencio. La música detrás de las paredes jala a explorar.",
+   "juego": "- El mundo tiene tres piezas: el caracol al centro, las guaridas (las zonas de cada tribu) y los caminos entre ellas (ver «Caminos entre guaridas»). Las guaridas se exploran y casi no tienen depredadores; los depredadores viven en los caminos.\n- Los puzzles diseñados se hacen en las guaridas con los miembros de la tribu (aprender conceptos y práctica básica). En los caminos hay retos pequeños de caza y de movimiento para pasar las salas. Explorar los caminos y las otras zonas desbloquea ritmos más interesantes.\n- El camino principal va en orden (ritmo, melodía, armonía, mezcla) porque cada concepto se apoya en el anterior.\n- Hay atajos escondidos entre zonas vecinas que solo se abren con lo aprendido en otra, y salas grises opcionales por todos lados.\n- Lo que abre caminos: una habilidad (Pisotón, Eco hueco), más oído (oír lo escondido), dirigir con luz lo que ya hay en la sala o llevar una pieza a otra tribu.\n- La hora del día cambia qué hay en cada sala (ver «Hora del día»).\n- Ya está en la historia, «guiar sin presionar»: el camino principal suena y tiene color; los opcionales están grises y en silencio. La música detrás de las paredes jala a explorar.\n- Por pensar (28 nov., idea mía): quizá no haya atajos sino tirolesas o algo parecido que tenga sentido en el mundo y que las tribus no puedan usar para llegar fácil al caracol; por eso migran juntas a hacer sus compras.\n- Idea (28 nov.): mini zonas para crecer después de la 1.0. Serían lugares nuevos dentro de una zona, por ejemplo un campamento con su propio género. Los géneros no se desbloquean todos en la zona 1: ahí se aprenden las piezas y los ritmos de África occidental; los géneros salen de mezclar piezas (zona 4).",
    "mecanicas": [
     {
      "bloques": {
@@ -2191,7 +2214,7 @@
     }
    ],
    "nombre": "Explorar el mundo",
-   "notas": "Aprobado el 27 nov. También el 27 nov.: el mundo se divide en caracol, guaridas y caminos.",
+   "notas": "Aprobado el 27 nov. También el 27 nov.: el mundo se divide en caracol, guaridas y caminos.\n28 nov.: los atajos quedan por pensar (idea de tirolesas).",
    "orden": 130,
    "real": "",
    "resumen": "El caracol está al centro y cada zona sale de él. El camino principal va en orden, pero hay atajos entre zonas y salas grises que se abren al volver con algo nuevo.",
@@ -2307,12 +2330,12 @@
    "avisosEscucha": "",
    "avisosManda": "",
    "datos": [],
-   "editado": "2026-11-27",
+   "editado": "2026-11-28",
    "ensena": "Medir el riesgo escuchando",
    "estado": "aprobada",
    "estados": "",
    "inspira": "",
-   "juego": "- Son lugares aparte de los caminos normales, con muchos depredadores.\n- Dan cosas muy buenas: materiales raros, recetas, ritmos difíciles de encontrar.\n- El juego avisa que son muy peligrosas antes de entrar: las tribus lo dicen o hay señales en el camino. Así, perder ahí se siente justificado.\n- En cambio, los caminos normales tienen pocos depredadores y se ponen difíciles poco a poco (ver «Caminos entre guaridas»).",
+   "juego": "- Son lugares aparte de los caminos normales, con muchos depredadores.\n- Dan cosas muy buenas: materiales raros, recetas, ritmos difíciles de encontrar.\n- El juego avisa que son muy peligrosas antes de entrar: las tribus lo dicen o hay señales en el camino. Así, perder ahí se siente justificado.\n- En cambio, los caminos normales tienen pocos depredadores y se ponen difíciles poco a poco (ver «Caminos entre guaridas»).\n- En la 1.0 (28 nov.): una sola, en la zona 1 y solo si sobra el margen de la semana 12. Es la madriguera del que siente el suelo (S11), que sale del camino al caracol. Ahí se combinan 1.7 (lo grave viaja por el suelo) y 1.1 (el pulso). La tribu avisa antes de entrar, y la recompensa es un ritmo difícil para el árbol. Si no hay tiempo, queda para después de la 1.0 sin romper nada.",
    "mecanicas": [
     {
      "bloques": {
@@ -2330,7 +2353,7 @@
     }
    ],
    "nombre": "Zonas de alto riesgo",
-   "notas": "Aprobado el 27 nov. (idea mía).",
+   "notas": "Aprobado el 27 nov. (idea mía).\n28 nov.: en la 1.0, solo la madriguera de la zona 1 y si sobra la semana 12.",
    "orden": 133,
    "real": "- Muchos animales dejan señales que otros entienden: marcas de olor, rasguños en los árboles, huesos cerca de una guarida.\n- Las presas reconocen las alarmas de otras especies: hay aves y monos que entienden los gritos de alarma de otras especies.",
    "resumen": "Lugares llenos de depredadores, con recompensas muy buenas. El juego avisa antes de entrar, así que perder ahí se siente justo.",
@@ -2662,12 +2685,12 @@
    "avisosEscucha": "",
    "avisosManda": "",
    "datos": [],
-   "editado": "2026-11-27",
+   "editado": "2026-11-28",
    "ensena": "Orientarse por el sonido",
    "estado": "aprobada",
    "estados": "",
    "inspira": "",
-   "juego": "- Cada lugar tiene tres estados: vacío (no se dibuja: no sabes que existe), por explorar (sabes que existe, en gris como boceto) y explorado (completado, a color). Es el mismo «mundo gris que gana color».\n- Al inicio solo se ve la zona 1. Al desbloquear sonidos aparecen otras zonas y caminos por explorar; al terminar de aprender todo lo de un lugar, sale completado.\n- Con el tiempo pueden aparecer más islas en el mismo mapa.\n- Se revela con lo que se junta para el árbol de los ritmos (los pulsos). El árbol dice qué aprendiste (piezas, habilidades, recetas) y el mapa dónde está; se llenan con lo mismo, pero no llevan la misma cuenta dos veces.\n- Los dibujos de pasto, agua y biomas solo dan una idea de cómo se ve cada zona.\n- Por ahora el mapa es solo de zonas; un mapa sala por sala va después del 1 de mayo.",
+   "juego": "- Cada lugar tiene tres estados: vacío (no se dibuja: no sabes que existe), por explorar (sabes que existe, en gris como boceto) y explorado (completado, a color). Es el mismo «mundo gris que gana color».\n- Al inicio solo se ve la zona 1. Al desbloquear sonidos aparecen otras zonas y caminos por explorar; al terminar de aprender todo lo de un lugar, sale completado.\n- Con el tiempo pueden aparecer más islas en el mismo mapa.\n- Se revela con lo que se junta para el árbol de los ritmos (los pulsos). El árbol dice qué aprendiste (piezas, habilidades, recetas) y el mapa dónde está; se llenan con lo mismo, pero no llevan la misma cuenta dos veces.\n- Los dibujos de pasto, agua y biomas solo dan una idea de cómo se ve cada zona.\n- Por ahora el mapa es solo de zonas; un mapa sala por sala va después del 1 de mayo.\n- Dónde queda cada zona (28 nov.): lo grave abajo y lo agudo arriba también en el mapa. El Ritmo abajo, la Melodía a la derecha, la Armonía arriba y la Mezcla a la izquierda. El camino principal da la vuelta y va subiendo; las vecinas son 1-2, 2-3, 3-4 y 4-1 (la Mezcla queda junto al Ritmo, como los ritmos de África occidental que llegaron a Latinoamérica).\n- Organización del mundo (28 nov.): Mundo › Zona › Lugar › Sala › Elemento. El caracol es un lugar al centro que no es de ninguna zona. Hay tres tipos de lugar: guarida, camino y alto riesgo. Los caminos de una zona son de esa zona; los atajos entre zonas vecinas los guarda el mundo. La sala es la pieza más chica que se arma en Unity, y el elemento es lo que se pone en ella (criatura, puzzle o reto, pulso, hueco, objeto, candado). El mapa de la 1.0 dibuja zonas y lugares, no salas. Crecer es agregar datos: una sala, un lugar o una zona.\n- Ver el árbol en https://claude.ai/artifact/3wiBmUXADKSSu1TXsxRv8G y el mapa del plan en https://claude.ai/artifact/DbyJKAVF2UscUEqjR9UMiH.",
    "mecanicas": [
     {
      "bloques": {
@@ -2687,7 +2710,7 @@
     }
    ],
    "nombre": "Mapa que se dibuja",
-   "notas": "Aprobado el 27 nov. a partir de un dibujo mío: el caracol al centro, un camino rojo explorado a la zona 1, uno azul por explorar y uno rosa con dos lugares que salen de la zona 1.",
+   "notas": "Aprobado el 27 nov. a partir de un dibujo mío: el caracol al centro, un camino rojo explorado a la zona 1, uno azul por explorar y uno rosa con dos lugares que salen de la zona 1.\n28 nov.: aprobados el lugar de cada zona y la organización del mundo. Pendiente: dibujar este mapa en Juego › Almanaque (al tocar una zona se abre el almanaque en esa zona); se programa en el siguiente chat.",
    "orden": 170,
    "real": "",
    "resumen": "Un mapa del mundo por zonas, no sala por sala: el caracol al centro, las guaridas de cada tribu y los caminos entre ellas. Se va revelando con lo que juntas para el árbol de los ritmos.",
