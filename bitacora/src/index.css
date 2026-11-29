@@ -87,6 +87,7 @@
   --color-tierra: #b5d99a;
   --color-tierra-isla: #9cc882;
   --color-orilla: #6f9f58;
+  --color-riesgo: #d23f33;
 }
 
 /* Tema oscuro: se redefinen las variables (los grises se invierten), así casi nunca hace falta `dark:`. */
@@ -133,6 +134,7 @@
   --color-tierra: #2c4229;
   --color-tierra-isla: #375233;
   --color-orilla: #5a8551;
+  --color-riesgo: #f0675b;
 }
 
 html,

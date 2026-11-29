@@ -33,6 +33,7 @@ const EN_EL_MAPA = {
   '1 · Ritmo': {
     n: 1,
     corto: 'Ritmo',
+    del: 'del Ritmo',
     region: 'África occidental',
     x: 520,
     y: 350,
@@ -95,6 +96,7 @@ const EN_EL_MAPA = {
   '2 · Melodía': {
     n: 2,
     corto: 'Melodía',
+    del: 'de la Melodía',
     region: 'Asia (por ahora)',
     x: 820,
     y: 235,
@@ -110,6 +112,7 @@ const EN_EL_MAPA = {
   '3 · Armonía': {
     n: 3,
     corto: 'Armonía',
+    del: 'de la Armonía',
     region: 'Europa (por ahora)',
     x: 585,
     y: 125,
@@ -124,6 +127,7 @@ const EN_EL_MAPA = {
   '4 · La mezcla': {
     n: 4,
     corto: 'Mezcla',
+    del: 'de la Mezcla',
     region: 'Latinoamérica y México',
     x: 270,
     y: 300,
@@ -181,15 +185,18 @@ export const curvaAtajo = (a, b, centro = CARACOL) => {
   return `M${a.x} ${a.y} Q${Math.round(mx + (dx / l) * 110)} ${Math.round(my + (dy / l) * 110)} ${b.x} ${b.y}`
 }
 
-/** Dónde va cada lugar dentro de su zona: el camino hacia el caracol, la guarida al fondo y las ramas a los lados. */
+/** Dónde va cada lugar dentro de su zona: la guarida en el centro, el camino hacia el caracol y las ramas a los lados. */
 export const lugarPos = (z, k, centro = CARACOL) => {
   const l = Math.hypot(centro.x - z.x, centro.y - z.y) || 1
   const ux = (centro.x - z.x) / l
   const uy = (centro.y - z.y) / l
   const [px, py] = [-uy, ux]
-  const o = { guarida: [-ux * 28, -uy * 28], camino: [ux * 40, uy * 40], rama: [px * 48 - ux * 6, py * 48 - uy * 6], riesgo: [-px * 48 - ux * 6, -py * 48 - uy * 6] }[k] ?? [0, 0]
+  const o = { guarida: [0, 0], camino: [ux * 40, uy * 40], rama: [px * 48 - ux * 6, py * 48 - uy * 6], riesgo: [-px * 48 - ux * 6, -py * 48 - uy * 6] }[k] ?? [0, 0]
   return { x: Math.round(z.x + o[0]), y: Math.round(z.y + o[1]) }
 }
+
+/** El nombre completo de un lugar: «Guarida del Ritmo», «Rama gris del Ritmo»… */
+export const nombreLugar = (z, L) => (L.k === 'camino' ? L.nombre : `${L.nombre} ${z.del ?? `de ${z.corto}`}`)
 
 /** Las salas de un lugar en zigzag, de izquierda a derecha. */
 export const salaPos = (c, n, i) => ({ x: c.x - ((n - 1) * 15) / 2 + i * 15, y: c.y + (i % 2 ? 5 : -5) })
