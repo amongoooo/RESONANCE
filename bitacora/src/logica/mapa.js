@@ -182,13 +182,35 @@ export const atajosDe = (zs) =>
   })
 
 /** El atajo es una curva que se aleja del caracol: salta por fuera, por el mar. */
-export const curvaAtajo = (a, b, centro = CARACOL) => {
+const controlAtajo = (a, b, centro) => {
   const mx = (a.x + b.x) / 2
   const my = (a.y + b.y) / 2
   const dx = mx - centro.x
   const dy = my - centro.y
   const l = Math.hypot(dx, dy) || 1
-  return `M${a.x} ${a.y} Q${Math.round(mx + (dx / l) * 110)} ${Math.round(my + (dy / l) * 110)} ${b.x} ${b.y}`
+  return { x: Math.round(mx + (dx / l) * 110), y: Math.round(my + (dy / l) * 110) }
+}
+
+export const curvaAtajo = (a, b, centro = CARACOL) => {
+  const q = controlAtajo(a, b, centro)
+  return `M${a.x} ${a.y} Q${q.x} ${q.y} ${b.x} ${b.y}`
+}
+
+/** El punto a la mitad del atajo, medido por su largo: ahí va su nombre. */
+export const mitadAtajo = (a, b, centro = CARACOL) => {
+  const q = controlAtajo(a, b, centro)
+  const en = (t) => ({ x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * q.x + t ** 2 * b.x, y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * q.y + t ** 2 * b.y })
+  const pts = Array.from({ length: 201 }, (_, i) => en(i / 200))
+  const tramos = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y))
+  let falta = tramos.reduce((x, y) => x + y, 0) / 2
+  for (let i = 0; i < tramos.length; i++) {
+    if (falta <= tramos[i]) {
+      const k = falta / tramos[i]
+      return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * k, y: pts[i].y + (pts[i + 1].y - pts[i].y) * k }
+    }
+    falta -= tramos[i]
+  }
+  return pts[100]
 }
 
 /** Dónde va cada lugar dentro de su zona: la guarida en el centro, el camino hacia el caracol y las ramas a los lados. */
@@ -210,6 +232,14 @@ export const salaPos = (c, n, i) => ({ x: c.x - ((n - 1) * 15) / 2 + i * 15, y: 
 /** Lo que se ve en pantalla según dónde estás: el mundo, una zona o un lugar. */
 export const cajaDe = (estado, zs) => {
   if (estado.caracol) return estado.lugar ? [CARACOL.x - 35, CARACOL.y - 25, 70, 50] : [CARACOL.x - 45, CARACOL.y - 32, 90, 64]
+  // Un atajo se encuadra con su mitad (donde va su nombre) al centro.
+  if (estado.atajo) {
+    const { a, b } = estado.atajo
+    const m = mitadAtajo(a, b)
+    const w = Math.max(Math.abs(a.x - m.x), Math.abs(b.x - m.x)) + 20
+    const h = Math.max(Math.abs(a.y - m.y), Math.abs(b.y - m.y)) + 20
+    return [m.x - w, m.y - h, 2 * w, 2 * h]
+  }
   const z = zs.find((x) => x.n === estado.z)
   if (!z) return CAJA_MUNDO
   if (!estado.lugar) return [z.x - ANCHO_ZONA / 2, z.y - 80, ANCHO_ZONA, 160]

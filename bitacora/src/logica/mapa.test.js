@@ -88,6 +88,18 @@ describe('recorrer el mapa', () => {
     expect(c[1] + (100 + 200) * k).toBeCloseTo(150)
   })
 
+  it('al abrir un atajo, su nombre (la mitad del atajo) queda al centro', async () => {
+    const { atajosDe, mitadAtajo } = await import('./mapa.js')
+    for (const a of atajosDe(zs())) {
+      const m = mitadAtajo(a.a, a.b)
+      const c = cajaDe({ z: a.a.n, atajo: a }, zs())
+      expect(c[0] + c[2] / 2).toBeCloseTo(m.x)
+      expect(c[1] + c[3] / 2).toBeCloseTo(m.y)
+      // la mitad no depende de hacia dónde se dibuje
+      expect(mitadAtajo(a.b, a.a).x).toBeCloseTo(m.x, 0)
+    }
+  })
+
   it('el caracol también se acerca', () => {
     expect(cajaDe({ caracol: true }, zs())[2]).toBeLessThan(CAJA_MUNDO[2])
   })
