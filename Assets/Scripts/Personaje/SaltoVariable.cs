@@ -9,6 +9,9 @@ using UnityEngine.InputSystem;
 /// Solo toca la velocidad vertical, así que convive con el script que
 /// camina y corre (ese solo debe tocar la horizontal).
 ///
+/// Incluye coyote time (saltar un instante después de salir del borde) y
+/// buffer (el salto pulsado un poco antes de tocar el suelo cuenta).
+///
 /// Las alturas van en tiles (1 tile = 16 px = 1 unidad). El script calcula
 /// solo con qué fuerza salir: si subes la altura, sale más rápido; si subes
 /// la gravedad, también tiene que salir más rápido para llegar igual de alto.
@@ -34,13 +37,20 @@ public class SaltoVariable : MonoBehaviour
     [Tooltip("Velocidad máxima de caída, en tiles por segundo.")]
     [SerializeField, Min(1f)] private float caidaMaxima = 18f;
 
+    [Header("Ayudas (en segundos)")]
+    [Tooltip("Coyote time: cuánto después de salir de un borde todavía puedes saltar.")]
+    [SerializeField, Min(0f)] private float tiempoCoyote = 0.1f;
+    [Tooltip("Buffer: cuánto antes de tocar el suelo cuenta el salto que pulsaste.")]
+    [SerializeField, Min(0f)] private float tiempoBuffer = 0.1f;
+
     [Header("Suelo")]
     [Tooltip("Capas que cuentan como suelo (la del Tilemap del terreno).")]
     [SerializeField] private LayerMask capasSuelo = ~0;
 
     private Rigidbody2D cuerpo;
     private ContactFilter2D filtroSuelo;
-    private bool pidioSalto;      // se pulsó en este cuadro (Update) y se usa en FixedUpdate
+    private float relojBuffer;    // > 0: hay un salto pulsado esperando suelo
+    private float relojCoyote;    // > 0: todavía cuenta como si estuviera en el suelo
     private bool soltoBoton;      // se soltó mientras subía
     private bool subiendoConSalto;
 
@@ -73,22 +83,29 @@ public class SaltoVariable : MonoBehaviour
     {
         if (accionSalto == null) return;
         // La entrada se lee aquí; la física se aplica en FixedUpdate.
-        if (accionSalto.action.WasPressedThisFrame()) pidioSalto = true;
+        if (accionSalto.action.WasPressedThisFrame()) relojBuffer = tiempoBuffer + Time.fixedDeltaTime;
         if (accionSalto.action.WasReleasedThisFrame()) soltoBoton = true;
     }
 
     private void FixedUpdate()
     {
-        EnSuelo = cuerpo.IsTouching(filtroSuelo);
         Vector2 v = cuerpo.linearVelocity;
+        // Mientras sube con el salto no cuenta como suelo (justo al despegar
+        // todavía lo toca, y eso daría un segundo salto).
+        EnSuelo = !subiendoConSalto && v.y <= 0.01f && cuerpo.IsTouching(filtroSuelo);
 
-        if (pidioSalto && EnSuelo)
+        relojCoyote = EnSuelo ? tiempoCoyote : relojCoyote - Time.fixedDeltaTime;
+        relojBuffer -= Time.fixedDeltaTime;
+
+        if (relojBuffer > 0f && (EnSuelo || relojCoyote > 0f))
         {
             v.y = VelocidadParaAltura(alturaMaxima, gravedadSubida);
             subiendoConSalto = true;
-            soltoBoton = false;
+            relojBuffer = 0f;
+            relojCoyote = 0f;
+            // Si ya soltó el botón mientras esperaba (buffer), el salto sale corto.
+            soltoBoton = accionSalto != null && !accionSalto.action.IsPressed();
         }
-        pidioSalto = false; // mañana: el buffer de salto guarda esto unos cuadros
 
         // Corte del salto: si sueltas mientras sube, la velocidad baja a la que
         // alcanza para subir "una altura mínima" más desde donde estás.
@@ -100,7 +117,7 @@ public class SaltoVariable : MonoBehaviour
             subiendoConSalto = false;
         }
         if (v.y <= 0f) subiendoConSalto = false;
-        soltoBoton = false;
+        if (!subiendoConSalto) soltoBoton = false;
 
         // Más gravedad al caer y un tope de velocidad.
         cuerpo.gravityScale = v.y > 0f ? gravedadSubida : gravedadCaida;

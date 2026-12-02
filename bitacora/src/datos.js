@@ -219,6 +219,14 @@ export default {
   // enlace: { texto: "Ver video", url: "https://..." }
   bitacora: [
     {
+      fecha: "2026-12-02",
+      hora: "01:55",
+      titulo: "La semana del movimiento se reacomoda",
+      texto:
+        "El lunes y el martes no avancé el juego: me ocupó la escuela. Con Claude reacomodamos la semana sin quitar nada: hoy van el collider del terreno y el rectángulo que camina, con aceleración y frenado en el mismo script, porque caminar y «correr con aceleración» son lo mismo. El jueves junto el salto variable con el coyote time y el buffer, porque Claude ya dejó el script con las tres cosas y solo falta probarlo y ajustar los números. Así el viernes (cámara y las 5 preguntas del examen) y el fin de semana se quedan como estaban. Todo se ajusta con tiempos y alturas en tiles: si sube el tiempo para frenar, se resbala más; si sube la gravedad, el salto dura menos pero llega igual de alto.",
+      etiquetas: ["juego"],
+    },
+    {
       fecha: "2026-11-29",
       hora: "00:27",
       titulo: "Preguntas que se desbloquean",
