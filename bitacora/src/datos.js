@@ -39,7 +39,7 @@ export default {
         titulo: "Tener el plan definitivo (ya decidido: 2D)",
         fecha: "2026-12-06",
         limite: "2026-12-20",
-        nota: "La decisión de 2D se cerró el 23 de nov. Las 32 semanas se rehicieron y aprobaron el 26 de nov. La lista de especies y enemigos de la zona 1 se propuso el 26 de nov. y se aprobó el 28 de nov. Faltan dar el OK al detalle de cada especie y las primeras 5 preguntas del examen (vie 4 dic); el resto del examen tiene su propia meta.",
+        nota: "La decisión de 2D se cerró el 23 de nov. Las 32 semanas se rehicieron y aprobaron el 26 de nov. La lista de especies y enemigos de la zona 1 se propuso el 26 de nov. y se aprobó el 28 de nov. Faltan dar el OK al detalle de cada especie y las primeras 5 preguntas del examen (sáb 5 dic); el resto del examen tiene su propia meta.",
         ramas: [
           { titulo: "Prueba de capas 2D en Unity: pixel perfect a 480×270, cuatro planos y paso de gris a color.", hecho: true },
           { titulo: "Decidir: 2D lateral, casi todo procedural.", hecho: true },
@@ -54,7 +54,7 @@ export default {
             ],
           },
           { titulo: "Rehacer las 32 semanas con la historia nueva (tribus y música), en 2D y con lo jugable antes que lo visual (aprobadas el 26 nov.).", hecho: true },
-          { titulo: "Primeras 5 preguntas conceptuales del examen pre/post (vie 4 dic.).", hecho: false },
+          { titulo: "Primeras 5 preguntas conceptuales del examen pre/post (sáb 5 dic.).", hecho: false },
         ],
       },
       {
@@ -147,7 +147,7 @@ export default {
         fecha: "2027-06-13",
         nota: "Fechas aprobadas el 26 de nov. Mide lo que enseña el juego: sobre todo música, con algunas preguntas de cómo funciona el sonido. El grupo se pide en enero y se confirma en abril, no a fines de mayo: el semestre de bachillerato se acaba en junio.",
         ramas: [
-          { titulo: "Primeras 5 preguntas conceptuales (vie 4 dic.).", hecho: false },
+          { titulo: "Primeras 5 preguntas conceptuales (sáb 5 dic.).", hecho: false },
           { titulo: "Preguntas 6 a 12, cada una con su respuesta y por qué las otras están mal (21 a 27 dic.).", hecho: false },
           { titulo: "Revisión con un maestro de Física o Música y primer contacto con la escuela para el grupo de junio (11 a 17 ene.).", hecho: false },
           { titulo: "Piloto con los estudiantes del playtest de la zona 1: ¿se entienden las preguntas? (8 a 14 mar.).", hecho: false },
