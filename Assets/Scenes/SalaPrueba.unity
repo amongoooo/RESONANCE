@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 110320950}
   - component: {fileID: 110320949}
   m_Layer: 0
-  m_Name: Square
+  m_Name: Jugador
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -155,9 +155,10 @@ MonoBehaviour:
   accionSalto: {fileID: -2099379676528639254, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   alturaMaxima: 3
   alturaMinima: 1
-  gravedadSubida: 3
-  gravedadCaida: 5
-  caidaMaxima: 18
+  velocidadAlSoltar: 4
+  gravedadSubida: 4
+  gravedadCaida: 8
+  caidaMaxima: 20
   tiempoCoyote: 0.1
   tiempoBuffer: 0.1
   capasSuelo:
@@ -176,11 +177,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovimientoHorizontal
   accionMover: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  velocidadMaxima: 7
+  velocidadMaxima: 10
   tiempoParaArrancar: 0.08
   tiempoParaFrenar: 0.05
   tiempoParaVoltear: 0.06
-  controlEnAire: 0.8
+  controlEnAire: 0.5
+  tiempoParaFrenarEnAire: 0.5
 --- !u!61 &110320951
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -322,7 +324,7 @@ Transform:
   m_GameObject: {fileID: 110320948}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2, y: -3, z: 0}
+  m_LocalPosition: {x: -4.53, y: 4.57, z: 0}
   m_LocalScale: {x: 1, y: 1.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
