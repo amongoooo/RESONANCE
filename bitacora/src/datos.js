@@ -220,6 +220,14 @@ export default {
   bitacora: [
     {
       fecha: "2026-12-04",
+      hora: "16:04",
+      titulo: "Ya suena un tono propio",
+      texto:
+        "Era la última media hora con computadora hasta el domingo, así que adelanté el tono del lunes y lo probé en Unity: una onda senoidal hecha a mano con OnAudioFilterRead que suena mientras mantengo la tecla T, y suena bien. Aprendí que Unity pide el audio en bloques pequeños y que el código los llena muestra por muestra; que un chasquido es un salto brusco de volumen, y por eso el volumen sube en 0.01 s y baja en 0.02 s en vez de prenderse y apagarse de golpe; y que la frecuencia también se acerca suave a su valor nuevo, para que la perilla de mañana no haga clics. Si sube la frecuencia, el tono es más agudo. El tono quedó en un componente aparte del dibujo, para que la onda que se vea salga del mismo valor que la que se oye.",
+      etiquetas: ["juego"],
+    },
+    {
+      fecha: "2026-12-04",
       hora: "15:48",
       titulo: "El rectángulo ya corre",
       texto:
