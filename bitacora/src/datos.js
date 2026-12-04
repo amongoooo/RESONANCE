@@ -219,6 +219,14 @@ export default {
   // enlace: { texto: "Ver video", url: "https://..." }
   bitacora: [
     {
+      fecha: "2026-12-04",
+      hora: "13:38",
+      titulo: "El jueves tampoco hubo juego",
+      texto:
+        "El jueves no pude trabajar. Hoy va lo que más importa de la semana: probar el salto variable con el coyote time y el buffer (el script ya está; falta probarlo y ajustar los números) y elegir las 5 preguntas del examen, que vencen hoy y ya tienen borrador. La cámara pasa al sábado y la luz 2D queda solo si sobra tiempo: es de lo visual, que va al final.",
+      etiquetas: ["juego"],
+    },
+    {
       fecha: "2026-12-02",
       hora: "01:55",
       titulo: "La semana del movimiento se reacomoda",
