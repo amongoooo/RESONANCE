@@ -121,7 +121,7 @@ export default {
         fecha: "2026-12-20",
         ramas: [
           { titulo: "Rectángulo con física que corre, con salto variable, coyote time y buffer (30 nov. a 3 dic.).", hecho: true },
-          { titulo: "Cámara que sigue al personaje sin temblar (4 dic.).", hecho: false },
+          { titulo: "Cámara que sigue al personaje sin temblar (4 dic.).", hecho: true },
           { titulo: "Sintonizador v0: onda senoidal dibujada y sonando; perilla de frecuencia (7 a 13 dic.).", hecho: false },
           { titulo: "Primer puzzle: puerta que abre al igualar frecuencia (14 a 20 dic.).", hecho: false },
           { titulo: "Prueba de diversión con alguien que no conozca el juego (14 a 20 dic.).", hecho: false },
@@ -218,6 +218,14 @@ export default {
   // Campos opcionales: imagen (ruta dentro del repo, p. ej. "img/semana1.gif"),
   // enlace: { texto: "Ver video", url: "https://..." }
   bitacora: [
+    {
+      fecha: "2026-12-04",
+      hora: "14:51",
+      titulo: "La cámara sigue al personaje y se ve estable",
+      texto:
+        "Probé en Unity la cámara que sigue al rectángulo, con la Pixel Perfect Camera en Upscale Render Texture: se ve estable al caminar, saltar y caer, sin temblor. Los valores de salida bastaron: la cámara va pegada en horizontal (suavizado 0.1 s) y más suelta en vertical (zona muerta de 2 tiles y suavizado 0.25 s), así un salto normal casi no la mueve. Aprendí que el temblor en pixel art sale de que la cámara y el personaje se muevan por separado: aquí la cámara se mueve después de que el personaje ya se movió, con su posición suavizada por la física, y la alineación a píxeles la hace la Pixel Perfect Camera, no el script. Falta revisar cómo se ve al cambiar el tamaño de la ventana, que se hará con la primera build.",
+      etiquetas: ["juego"],
+    },
     {
       fecha: "2026-12-04",
       hora: "14:29",
