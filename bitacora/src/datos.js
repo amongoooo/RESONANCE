@@ -220,6 +220,14 @@ export default {
   bitacora: [
     {
       fecha: "2026-12-04",
+      hora: "15:48",
+      titulo: "El rectángulo ya corre",
+      texto:
+        "Con mi OK, Claude añadió el botón de correr (Shift o presionar la palanca) y lo probé en Unity. Lo ajusté a mi gusto: caminar a 8 tiles por segundo, con arrancar, frenar y voltear en 0.1 s; correr a 15, con más inercia (arrancar 0.5 s, frenar 0.5 s, voltear 0.3 s), y 0.2 s para pasar de una marcha a la otra. Aprendí que la inercia se ajusta con tiempos: si sube el tiempo para frenar, patina más, y por eso correr pesa más que caminar. La marcha se decide en el suelo y se conserva en el aire, así que soltar el botón en pleno salto no frena el impulso. El movimiento en general se siente bien; el control en el aire lo afino cuando arme las primeras salas, porque ahí sabré qué huecos hay que cruzar.",
+      etiquetas: ["juego"],
+    },
+    {
+      fecha: "2026-12-04",
       hora: "14:51",
       titulo: "La cámara sigue al personaje y se ve estable",
       texto:
