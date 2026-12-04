@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 /// Salto variable del personaje rectángulo.
 /// Si mantienes el botón, sube hasta la altura máxima; si lo sueltas antes,
 /// el salto se corta y queda más bajo (nunca menos que la altura mínima).
+/// Un toque rápido sube la altura mínima; mientras más lo mantienes, más alto, hasta la máxima.
 ///
 /// Solo toca la velocidad vertical, así que convive con el script que
 /// camina y corre (ese solo debe tocar la horizontal).
@@ -26,8 +27,11 @@ public class SaltoVariable : MonoBehaviour
     [Header("Alturas (en tiles)")]
     [Tooltip("Altura si mantienes el botón todo el salto.")]
     [SerializeField, Min(0.1f)] private float alturaMaxima = 3f;
-    [Tooltip("Altura si solo tocas el botón.")]
+    [Tooltip("Altura si solo tocas el botón. Un toque más largo sube más (hasta la máxima).")]
     [SerializeField, Min(0.1f)] private float alturaMinima = 1f;
+    [Tooltip("Al soltar el botón (ya pasada la altura mínima) la subida se frena a esta velocidad, en tiles por segundo. " +
+             "Más alta = el corte es más suave y sube un poco más; 0 = se detiene en seco.")]
+    [SerializeField, Min(0f)] private float velocidadAlSoltar = 2f;
 
     [Header("Gravedad")]
     [Tooltip("Gravedad al subir. Más alta = el salto dura menos y se siente más pesado.")]
@@ -53,6 +57,7 @@ public class SaltoVariable : MonoBehaviour
     private float relojCoyote;    // > 0: todavía cuenta como si estuviera en el suelo
     private bool soltoBoton;      // se soltó mientras subía
     private bool subiendoConSalto;
+    private float alturaDespegue; // y donde empezó el salto (para saber cuánto ha subido)
 
     public bool EnSuelo { get; private set; }
 
@@ -100,6 +105,7 @@ public class SaltoVariable : MonoBehaviour
         if (relojBuffer > 0f && (EnSuelo || relojCoyote > 0f))
         {
             v.y = VelocidadParaAltura(alturaMaxima, gravedadSubida);
+            alturaDespegue = cuerpo.position.y;
             subiendoConSalto = true;
             relojBuffer = 0f;
             relojCoyote = 0f;
@@ -107,13 +113,18 @@ public class SaltoVariable : MonoBehaviour
             soltoBoton = accionSalto != null && !accionSalto.action.IsPressed();
         }
 
-        // Corte del salto: si sueltas mientras sube, la velocidad baja a la que
-        // alcanza para subir "una altura mínima" más desde donde estás.
-        // Soltar enseguida = altura mínima; mantener más = más alto, hasta la máxima.
+        // Corte del salto: al soltar mientras sube, la subida se frena.
+        // - Si aún no sube la altura mínima, se frena justo lo necesario para llegar a ella
+        //   (así un toque rápido da 1 tile aunque el dedo tarde 80 ms en soltar).
+        // - Si ya la pasó, solo se frena a velocidadAlSoltar y sube un poquito más.
+        // Mantener más = más alto, hasta la máxima.
         if (subiendoConSalto && soltoBoton && v.y > 0f)
         {
-            float vMinima = VelocidadParaAltura(Mathf.Min(alturaMinima, alturaMaxima), gravedadSubida);
-            v.y = Mathf.Min(v.y, vMinima);
+            float falta = Mathf.Min(alturaMinima, alturaMaxima) - (cuerpo.position.y - alturaDespegue);
+            float vCorte = falta > 0f
+                ? VelocidadParaAltura(falta, gravedadSubida)
+                : velocidadAlSoltar;
+            v.y = Mathf.Min(v.y, vCorte);
             subiendoConSalto = false;
         }
         if (v.y <= 0f) subiendoConSalto = false;
@@ -126,10 +137,14 @@ public class SaltoVariable : MonoBehaviour
         cuerpo.linearVelocity = v;
     }
 
-    /// <summary>Velocidad de salida para llegar a cierta altura con cierta gravedad.</summary>
+    /// <summary>
+    /// Velocidad de salida para llegar a cierta altura con cierta gravedad.
+    /// La física avanza en pasos de 0.02 s y pierde media velocidad de caída en el primero;
+    /// se compensa sumándola para que 3 tiles sean 3 tiles y no 2.87.
+    /// </summary>
     private static float VelocidadParaAltura(float altura, float escalaGravedad)
     {
         float g = Mathf.Abs(Physics2D.gravity.y) * escalaGravedad;
-        return Mathf.Sqrt(2f * g * altura);
+        return Mathf.Sqrt(2f * g * altura) + g * Time.fixedDeltaTime * 0.5f;
     }
 }
