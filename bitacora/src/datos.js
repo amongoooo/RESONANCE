@@ -120,7 +120,7 @@ export default {
         titulo: "Prototipo del sintonizador y prueba de diversión",
         fecha: "2026-12-20",
         ramas: [
-          { titulo: "Rectángulo con física que corre, con salto variable, coyote time y buffer (30 nov. a 3 dic.).", hecho: false },
+          { titulo: "Rectángulo con física que corre, con salto variable, coyote time y buffer (30 nov. a 3 dic.).", hecho: true },
           { titulo: "Cámara que sigue al personaje sin temblar (4 dic.).", hecho: false },
           { titulo: "Sintonizador v0: onda senoidal dibujada y sonando; perilla de frecuencia (7 a 13 dic.).", hecho: false },
           { titulo: "Primer puzzle: puerta que abre al igualar frecuencia (14 a 20 dic.).", hecho: false },
@@ -218,6 +218,14 @@ export default {
   // Campos opcionales: imagen (ruta dentro del repo, p. ej. "img/semana1.gif"),
   // enlace: { texto: "Ver video", url: "https://..." }
   bitacora: [
+    {
+      fecha: "2026-12-04",
+      hora: "14:29",
+      titulo: "El rectángulo ya camina y salta, y se siente bien",
+      texto:
+        "Probé en Unity el caminar y el salto. Al revisar el script, Claude encontró que un toque normal del botón daba casi 2 tiles y no 1, porque el dedo tarda unos 80 ms en soltar y en ese tiempo ya había subido casi un tile: ahora al soltar se frena justo lo necesario para llegar a 1, y mantener sube hasta 3. También quedó la altura máxima en 3.0 y no en 2.87. Pedí que en el aire se conserve el impulso: antes, si soltaba la dirección en pleno salto, me detenía en el aire; ahora sigue de largo y frena poco a poco. Ajusté los valores a mi gusto (correr a 10 tiles por segundo, más gravedad de subida y de caída para que se sienta firme) y los dejé anotados en la semana. Aprendí que lo que cambias en el Inspector con el juego corriendo se pierde al parar, y que la escena guarda sus propios números y no los del script: hay que copiar el componente con el juego corriendo y pegar sus valores al salir. Pregunté por un botón de correr: ya hay otra decisión pendiente con la propuesta.",
+      etiquetas: ["juego"],
+    },
     {
       fecha: "2026-12-04",
       hora: "13:38",
@@ -569,6 +577,8 @@ export default {
 
   // Decisiones importantes y por qué se tomaron.
   decisiones: [
+    { fecha: "2026-12-04", hora: "14:29", decision: "Pendiente: botón de correr, con poca inercia al cambiar entre caminar y correr", pendiente: true, porque: "Idea mía: un botón de correr, o dejarlo para más adelante, con más inercia al correr y poca para cambiar entre correr y caminar. Propuesta de Claude: sí, pero no esta semana. El diseño ya pide dos velocidades (el que siente el suelo te caza si pasas corriendo y no si caminas despacio; escabullirse y huir son retos de la zona 1), así que la mecánica se va a necesitar en la semana 8. Cuesta unos 45 min: el Input System ya trae la acción Sprint (Shift o presionar la palanca), el script tendría una velocidad al caminar y otra al correr, tiempos de arrancar y frenar propios de cada una (más largos al correr = más inercia) y un tiempo corto, de unos 0.1 s, para pasar de una a otra sin que se sienta pesado. Ojo: correr alarga el salto, de unos 3.9 tiles hacia adelante con un toque a unos 6.7 con el salto completo a 10 tiles por segundo (estimado, sin medir), y los huecos de las salas se diseñan con eso. Para no quitarle tiempo al sintonizador (semanas 3 y 4), lo más barato es usar el sábado 5 dic. en lugar de la luz 2D, que es opcional y visual: primero la cámara (30 min) y después el botón de correr. Espera mi OK." },
+    { fecha: "2026-12-04", hora: "14:29", decision: "Valores del movimiento del rectángulo: probados y aprobados", porque: "Probados en Unity el 4 dic. Caminar: velocidad máxima 10 tiles/s, arrancar 0.08 s, frenar 0.05 s, voltear 0.06 s, control en el aire 0.5 y frenar en el aire 0.5 s. Salto: 3 tiles si mantengo y 1 si toco, velocidad al soltar 4, gravedad de subida 4 y de caída 8, caída máxima 20, coyote y buffer de 0.1 s. Relaciones: si sube la gravedad de subida, el salto dura menos pero llega igual de alto; si sube la de caída, cae más rápido y se siente menos flotante; si sube el tiempo de frenar en el aire, se conserva más el impulso. Un salto completo dura unos 0.67 s y un toque unos 0.4 s (estimado). Los valores viven en la escena SalaPrueba, no en el script." },
     { fecha: "2026-12-01", hora: "14:06", decision: "En el mapa, al abrir un atajo se encuadra con su nombre al centro", porque: "Al abrir un atajo desde una zona, el mapa se quedaba en la zona y el nombre del atajo quedaba fuera de la pantalla. Ahora el mapa encuadra el atajo con su mitad, donde va escrito su nombre, al centro del espacio libre entre el título y el contenido." },
     { fecha: "2026-11-29", hora: "11:52", decision: "En el mapa, al abrir un lugar lo demás se apaga y pierde su nombre, y el contenido se desvanece arriba", porque: "Con la guarida abierta seguían a la vista los nombres y el resaltado del camino, la rama gris y el alto riesgo, y el nombre del alto riesgo se encimaba con el texto. Ahora, con un lugar abierto, solo se ven su nombre y sus salas; los demás lugares, caminos y atajos se quedan tenues y sin nombre. El texto del contenido se desvanece en la parte de arriba al recorrerlo, para que se vea más limpio." },
     { fecha: "2026-11-29", hora: "11:24", decision: "En el mapa solo se despliega lo que abres, con animación desde su isla, y el almanaque va arriba a la derecha", porque: "Al abrir la guarida se desplegaban también las salas del camino, la rama gris y el alto riesgo, y todo se amontonaba. Ahora cada lugar es una isla: al abrirla, sus salas salen de ella en cadena, y al cerrarla (o abrir otra) regresan a ella. Lo mismo con el caracol y sus lugares, y con las islas que aparecen o se van al acercarte o alejarte. El botón del almanaque sube arriba a la derecha para dejar todo lo de abajo a la información." },
