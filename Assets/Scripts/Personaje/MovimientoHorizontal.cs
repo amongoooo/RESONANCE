@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 /// - si sube el tiempo para arrancar, tarda más en llegar a su velocidad (se siente pesado);
 /// - si sube el tiempo para frenar, se resbala más al soltar (se siente en hielo).
 /// Con 0 en ambos, arranca y frena en seco.
+/// En el aire hay inercia: al soltar la dirección sigue de largo y casi no frena.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class MovimientoHorizontal : MonoBehaviour
@@ -28,8 +29,11 @@ public class MovimientoHorizontal : MonoBehaviour
     [SerializeField, Min(0f)] private float tiempoParaVoltear = 0.06f;
 
     [Header("En el aire")]
-    [Tooltip("Qué tanto control hay en el aire: 1 = igual que en el suelo, 0.5 = cambia la mitad de rápido.")]
+    [Tooltip("Qué tanto control hay en el aire al arrancar o voltearse: 1 = igual que en el suelo, 0.5 = cambia la mitad de rápido.")]
     [SerializeField, Range(0f, 1f)] private float controlEnAire = 0.8f;
+    [Tooltip("Inercia: segundos que tardaría en frenarse del todo en el aire si sueltas la dirección. " +
+             "Más alto = conserva más su impulso (un salto completo dura unos 0.8 s); más bajo = se detiene antes.")]
+    [SerializeField, Min(0.1f)] private float tiempoParaFrenarEnAire = 2f;
 
     private Rigidbody2D cuerpo;
     private SaltoVariable salto; // opcional: solo para saber si está en el suelo
@@ -65,9 +69,13 @@ public class MovimientoHorizontal : MonoBehaviour
         Vector2 v = cuerpo.linearVelocity;
         float objetivo = direccion * velocidadMaxima;
 
-        // Qué tiempo usar: arrancar, frenar o voltearse.
+        bool enSuelo = salto == null || salto.EnSuelo;
+
+        // Qué tiempo usar: arrancar, frenar o voltearse. En el aire, soltar la
+        // dirección no frena casi nada (inercia); el control en el aire solo
+        // afecta a arrancar y voltearse.
         float tiempo;
-        if (direccion == 0f) tiempo = tiempoParaFrenar;
+        if (direccion == 0f) tiempo = enSuelo ? tiempoParaFrenar : tiempoParaFrenarEnAire;
         else if (v.x != 0f && Mathf.Sign(v.x) != direccion) tiempo = tiempoParaVoltear;
         else tiempo = tiempoParaArrancar;
 
@@ -76,8 +84,7 @@ public class MovimientoHorizontal : MonoBehaviour
             ? float.PositiveInfinity
             : velocidadMaxima / tiempo * Time.fixedDeltaTime;
 
-        bool enSuelo = salto == null || salto.EnSuelo;
-        if (!enSuelo) cambio *= controlEnAire;
+        if (!enSuelo && direccion != 0f) cambio *= controlEnAire;
 
         v.x = Mathf.MoveTowards(v.x, objetivo, cambio);
         cuerpo.linearVelocity = v;
