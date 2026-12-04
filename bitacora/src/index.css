@@ -80,6 +80,15 @@
   --color-celeste-relleno: #1f7e9d;
   --color-celeste-tinta: #1c7491;
   --color-celeste-suave: #e6f7fe;
+
+  /* Mapa del plan (src/secciones/Mapa.jsx): mar y tierra sencillos. */
+  --color-mar: #9fc9e3;
+  --color-mar-ola: #8bbbd8;
+  --color-tierra: #b5d99a;
+  --color-tierra-isla: #9cc882;
+  --color-orilla: #6f9f58;
+  --color-riesgo: #d23f33;
+  --color-velo: rgb(12 20 30 / 0.62);
 }
 
 /* Tema oscuro: se redefinen las variables (los grises se invierten), así casi nunca hace falta `dark:`. */
@@ -120,6 +129,14 @@
   --color-indigo-suave: #272f49;
   --color-celeste-tinta: #36c5f4;
   --color-celeste-suave: #2a4254;
+
+  --color-mar: #14283b;
+  --color-mar-ola: #1b3449;
+  --color-tierra: #2c4229;
+  --color-tierra-isla: #375233;
+  --color-orilla: #5a8551;
+  --color-riesgo: #f0675b;
+  --color-velo: rgb(0 0 0 / 0.66);
 }
 
 html,
@@ -136,6 +153,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 1rem; scroll-padding-bottom:
 #root { position: relative; overflow-x: clip; }
 
 :focus-visible { outline: 3px solid var(--color-sky-500); outline-offset: 3px; border-radius: 0.75rem; }
+/* En el mapa, lo que se toca marca el foco con su propio borde blanco (src/secciones/Mapa.jsx). */
+svg [role="button"]:focus-visible { outline: none; }
 
 html.cambiando-tema,
 html.cambiando-tema * {

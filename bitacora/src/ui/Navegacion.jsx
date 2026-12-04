@@ -6,7 +6,7 @@ import { cambiarOpcion, opciones } from '../logica/opciones.js'
 import { hashDe, PAGINAS, rutaDeHash, vistaDe } from '../logica/rutas.js'
 import Pildora, { REBOTE } from './Pildora.jsx'
 import Ruleta from './Ruleta.jsx'
-import { Casa, Descargar, Engrane, Libro, Onda, Ramas } from './Iconos.jsx'
+import { Descargar, Engrane, Libro, MapaIcono, Onda, Ramas } from './Iconos.jsx'
 import { RESORTE } from './movimiento.js'
 import Pulsable from './Pulsable.jsx'
 import { useOpciones, useReducido } from './useOpciones.js'
@@ -14,7 +14,7 @@ import { useOpciones, useReducido } from './useOpciones.js'
 export { useOpciones }
 export { VIDRIO } from './vidrio.js'
 
-const ICONOS = { inicio: Casa, plan: Ramas, registro: Libro, juego: Onda, ajustes: Engrane }
+const ICONOS = { inicio: MapaIcono, plan: Ramas, registro: Libro, juego: Onda, ajustes: Engrane }
 const PESTANAS = PAGINAS.map((p) => ({ ...p, Icono: ICONOS[p.id] }))
 
 const suscribirHash = (aviso) => {
@@ -333,7 +333,7 @@ export function BotonInstalar({ className = '' }) {
   )
 }
 
-/** Cabecera de las páginas sin apartados (Inicio y Ajustes): nombre del proyecto e «Instalar». No es fija. */
+/** Cabecera de Ajustes (la única página sin apartados fuera del mapa): nombre del proyecto e «Instalar». No es fija. */
 export function Cabecera({ nombre }) {
   return (
     <header className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5">
