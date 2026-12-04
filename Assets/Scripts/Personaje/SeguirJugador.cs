@@ -47,7 +47,7 @@ public class SeguirJugador : MonoBehaviour
     {
         if (objetivo == null)
         {
-            var salto = FindFirstObjectByType<SaltoVariable>();
+            var salto = FindAnyObjectByType<SaltoVariable>();
             if (salto != null) objetivo = salto.transform;
         }
         if (objetivo == null)
