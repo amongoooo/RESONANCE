@@ -19,6 +19,14 @@ export const Flecha = (p) => (
 export const Casa = (p) => (
   <svg {...base} {...p}><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" /></svg>
 )
+/** Almanaque de especies: una hoja. */
+export const Especies = (p) => (
+  <svg {...base} {...p}><path d="M5 19C5 10 11 5 19 5c0 8-5 14-14 14zM5 19l8-8" /></svg>
+)
+/** Mapa: un pliego doblado en tres. */
+export const MapaIcono = (p) => (
+  <svg {...base} {...p}><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20" /></svg>
+)
 /** Plan: un tronco con ramas. */
 export const Ramas = (p) => (
   <svg {...base} {...p}><circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="9" r="2" /><path d="M6 7v10M6 13c0-3 3-4 10-4" /></svg>

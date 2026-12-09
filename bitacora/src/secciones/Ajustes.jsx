@@ -80,7 +80,7 @@ const AJUSTES = [
         id: 'abrir',
         nombre: 'Al abrir la página',
         valores: [
-          ['inicio', 'Inicio', 'Siempre empieza en Inicio.'],
+          ['inicio', 'Mapa', 'Siempre empieza en el mapa.'],
           ['ultima', 'La última', 'Vuelve a la última página que viste.'],
         ],
       },
